@@ -43,15 +43,19 @@ export async function erstelleEintrag(felder, dateien = []) {
     return e
   }
   if (!navigator.onLine && !dateien.length) return merkeAusstehend(zeile)
+  let e = null
+  const hochgeladen = []
   try {
-    const { data: e, error } = await sb.from('eintraege').insert(zeile).select().single()
+    const { data, error } = await sb.from('eintraege').insert(zeile).select().single()
     if (error) throw error
+    e = data
     e.anhaenge = []
     const u = await uid()
     for (const d of dateien) {
       const pfad = `${u}/${e.id}/${neueId()}-${d.file.name.replace(/[^\w.-]+/g, '_')}`
       const up = await sb.storage.from('anhaenge').upload(pfad, d.file, { contentType: d.file.type })
       if (up.error) throw up.error
+      hochgeladen.push(pfad)
       const { data: a, error: aErr } = await sb.from('anhaenge').insert({
         eintrag_id: e.id, typ: d.typ, datei: pfad, dateiname: d.file.name, mime: d.file.type, transkript_oder_text: d.text || '',
       }).select().single()
@@ -60,6 +64,14 @@ export async function erstelleEintrag(felder, dateien = []) {
     }
     return e
   } catch (err) {
+    // Hat der Anhang nicht geklappt, den halben Eintrag wieder entfernen.
+    // Sonst entsteht beim erneuten Tippen auf "Behalten" ein doppelter Eintrag ohne Anhang.
+    if (e && dateien.length) {
+      try {
+        if (hochgeladen.length) await sb.storage.from('anhaenge').remove(hochgeladen)
+        await sb.from('eintraege').delete().eq('id', e.id)
+      } catch { /* Aufräumen ist best effort */ }
+    }
     if (!dateien.length && istNetzfehler(err)) return merkeAusstehend(zeile)
     throw err
   }
@@ -74,7 +86,15 @@ function merkeAusstehend(zeile) {
 }
 
 // Offline Gemerktes hochladen, sobald wieder Verbindung da ist.
-export async function sendeAusstehende() {
+// Läuft nie zweimal gleichzeitig: "online" und "wieder sichtbar" kommen oft im selben Moment,
+// und zwei parallele Läufe würden jeden Eintrag doppelt anlegen.
+let laufenderAbgleich = null
+export function sendeAusstehende() {
+  if (!laufenderAbgleich) laufenderAbgleich = sendeAusstehendeJetzt().finally(() => { laufenderAbgleich = null })
+  return laufenderAbgleich
+}
+
+async function sendeAusstehendeJetzt() {
   if (probemodus) return []
   const liste = ausstehend()
   const erledigt = []
@@ -87,6 +107,13 @@ export async function sendeAusstehende() {
     schreib(AUSSTEHEND, ausstehend().filter(x => x.id !== id))
   }
   return erledigt
+}
+
+// Beim Abmelden die Kopie auf diesem Gerät entfernen. Noch nicht hochgeladene Einträge bleiben.
+export function vergissGeraetekopie() {
+  localStorage.removeItem(CACHE)
+  localStorage.removeItem('nachklang-name')
+  localStorage.removeItem(MUSTER)
 }
 
 export async function aktualisiereEintrag(id, felder) {
@@ -126,11 +153,53 @@ export async function anhangBlob(a) {
   return data
 }
 
+// Ist Claude eingerichtet? Nachklang funktioniert auch ohne: Festhalten, Diktieren und Suche
+// brauchen Claude nicht. Das Ergebnis wird gemerkt, damit die App offline weiß, was sie anbieten kann.
+const CLAUDE = 'nachklang-claude'
+export const claudeGemerkt = () => (probemodus ? false : lies(CLAUDE, false) === true)
+
+export async function pruefeClaude() {
+  if (probemodus) return false
+  if (!navigator.onLine) return claudeGemerkt()
+  try {
+    const { data, error } = await sb.functions.invoke('nachklang-ki', { body: { aktion: 'status' } })
+    // Fehlt die Funktion (Claude nie eingerichtet) oder ist der Zugang gesperrt, gilt: ohne Claude.
+    const bereit = !error && data?.bereit === true
+    schreib(CLAUDE, bereit)
+    return bereit
+  } catch {
+    return claudeGemerkt()
+  }
+}
+
 // Claude über die Supabase Edge Function. Gibt null zurück, wenn Claude nicht erreichbar ist.
 export async function ki(aktion, daten) {
   if (probemodus || !navigator.onLine) return null
   const { data, error } = await sb.functions.invoke('nachklang-ki', { body: { aktion, ...daten } })
   if (error) { console.warn('Claude nicht erreichbar:', error); return null }
+  return data
+}
+
+// Muster über mehrere Einträge hinweg (kommen aus der Anreicherung mit Claude).
+const MUSTER = 'nachklang-muster'
+export async function ladeMuster() {
+  if (probemodus) return lies(MUSTER, [])
+  const { data, error } = await sb.from('muster').select('*').order('erstellt_am', { ascending: false })
+  if (error) throw error
+  schreib(MUSTER, data)
+  return data
+}
+export const gecachteMuster = () => lies(MUSTER, [])
+
+export async function speichereMuster(liste) {
+  if (!liste.length) return []
+  if (probemodus) {
+    const neu = liste.map(m => ({ ...m, id: neueId(), erstellt_am: new Date().toISOString() }))
+    schreib(MUSTER, [...neu, ...lies(MUSTER, [])])
+    return neu
+  }
+  const { data, error } = await sb.from('muster').insert(liste).select()
+  if (error) throw error
   return data
 }
 

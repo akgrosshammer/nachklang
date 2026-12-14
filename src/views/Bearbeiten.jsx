@@ -5,7 +5,7 @@ import { ArtWahl } from './Festhalten'
 const FELDER = ['titel', 'autor_oder_quelle', 'url', 'eigene_worte', 'kernsatz', 'ueberraschung', 'kontext', 'thema', 'art']
 
 export default function Bearbeiten({ app, id }) {
-  const { eintraege, ersetze, gehe } = app
+  const { eintraege, ersetze, gehe, anreichern } = app
   const e = eintraege.find(x => x.id === id)
   const [f, setF] = useState(() => Object.fromEntries(FELDER.map(k => [k, e?.[k] ?? ''])))
   const [speichert, setSpeichert] = useState(false)
@@ -30,6 +30,8 @@ export default function Bearbeiten({ app, id }) {
     try {
       const neu = await aktualisiereEintrag(e.id, daten)
       ersetze(neu)
+      // Neuer Link: Claude liest die neue Quelle, statt die alte Zusammenfassung stehen zu lassen.
+      if ((daten.url || null) !== (e.url || null) && daten.url) anreichern(neu)
       gehe(`eintrag/${e.id}`, true)
     } catch {
       setFehler('Speichern hat gerade nicht geklappt. Versuch es gleich nochmal.')

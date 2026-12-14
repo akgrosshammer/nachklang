@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { sb, probemodus } from './lib/supabase'
-import { gecacht, ausstehend, ladeEintraege, sendeAusstehende, ki } from './lib/daten'
+import { gecacht, ausstehend, ladeEintraege, sendeAusstehende, ki, claudeGemerkt, pruefeClaude } from './lib/daten'
 import Icon from './Icon'
 import Heute from './views/Heute'
 import Festhalten from './views/Festhalten'
@@ -10,6 +10,7 @@ import Suche from './views/Suche'
 import Bald from './views/Bald'
 import Einstellungen from './views/Einstellungen'
 import Anmelden from './views/Anmelden'
+import Anreichern from './views/Anreichern'
 
 const NAV = [
   ['heute', 'Heute'], ['festhalten', 'Festhalten'], ['merkliste', 'Merkliste'], ['suche', 'Suche'], ['rueckblick', 'Rückblick'],
@@ -28,6 +29,9 @@ export default function App() {
   const [eintraege, setEintraege] = useState(() => [...ausstehend(), ...gecacht()])
   const [name, setNameState] = useState(() => localStorage.getItem('nachklang-name') || '')
   const [laedt, setLaedt] = useState(false)
+  // Claude ist optional. true, sobald in Supabase ein Schlüssel hinterlegt ist.
+  const [claude, setClaude] = useState(claudeGemerkt)
+  const claudePruefen = useCallback(async () => { const b = await pruefeClaude(); setClaude(b); return b }, [])
 
   useEffect(() => {
     const f = () => { setRoute(leseRoute()); window.scrollTo(0, 0) }
@@ -60,20 +64,37 @@ export default function App() {
     if (sb && session && session !== 'probe') await sb.auth.updateUser({ data: { name: n } })
   }, [session])
 
+  const ersetze = useCallback(e => setEintraege(l => l.some(x => x.id === e.id) ? l.map(x => x.id === e.id ? { ...x, ...e } : x) : [e, ...l]), [])
+  const entferne = useCallback(id => setEintraege(l => l.filter(x => x.id !== id)), [])
+
+  // Quelle im Hintergrund lesen lassen. Der Eintrag ist da schon gespeichert.
+  const anreichern = useCallback(async e => {
+    if (probemodus || !claude || e.id.startsWith('lokal-')) return
+    ersetze({ ...e, quellen_status: 'offen' })
+    const r = await ki('anreichern', { eintrag_id: e.id })
+    if (r?.eintrag) ersetze({ ...r.eintrag, anhaenge: e.anhaenge })
+    else ersetze({ ...e, quellen_status: 'fehler', quellen_hinweis: 'Das Auslesen hat gerade nicht geklappt. Du kannst es später noch einmal versuchen.' })
+  }, [ersetze, claude])
+
   // Laden und Synchronisieren
   const neuLaden = useCallback(async () => {
     if (!session) return
     setLaedt(true)
     try {
-      if (navigator.onLine) await sendeAusstehende()
+      const nachgereicht = navigator.onLine ? await sendeAusstehende() : []
       const liste = await ladeEintraege()
       setEintraege([...ausstehend(), ...liste])
+      // Offline Festgehaltenes jetzt auch von Claude lesen lassen.
+      for (const { neu } of nachgereicht) anreichern(neu)
     } catch (err) {
       console.warn('Laden nicht möglich, zeige gespeicherte Einträge.', err)
     } finally {
       setLaedt(false)
     }
-  }, [session])
+  }, [session, anreichern])
+
+  // Einmal nach der Anmeldung nachsehen, ob Claude eingerichtet ist.
+  useEffect(() => { if (session && session !== 'probe') claudePruefen() }, [session, claudePruefen])
 
   useEffect(() => {
     neuLaden()
@@ -83,21 +104,10 @@ export default function App() {
     return () => { removeEventListener('online', neuLaden); document.removeEventListener('visibilitychange', sichtbar) }
   }, [neuLaden])
 
-  const ersetze = useCallback(e => setEintraege(l => l.some(x => x.id === e.id) ? l.map(x => x.id === e.id ? { ...x, ...e } : x) : [e, ...l]), [])
-  const entferne = useCallback(id => setEintraege(l => l.filter(x => x.id !== id)), [])
-
-  // Quelle im Hintergrund lesen lassen. Der Eintrag ist da schon gespeichert.
-  const anreichern = useCallback(async e => {
-    if (probemodus || e.id.startsWith('lokal-')) return
-    ersetze({ ...e, quellen_status: 'offen' })
-    const r = await ki('anreichern', { eintrag_id: e.id })
-    if (r?.eintrag) ersetze({ ...r.eintrag, anhaenge: e.anhaenge })
-    else ersetze({ ...e, quellen_status: 'fehler', quellen_hinweis: 'Das Auslesen hat gerade nicht geklappt. Du kannst es später noch einmal versuchen.' })
-  }, [ersetze])
 
   const app = useMemo(() => ({
-    eintraege, setEintraege, ersetze, entferne, anreichern, neuLaden, laedt, name, setName, gehe, session,
-  }), [eintraege, ersetze, entferne, anreichern, neuLaden, laedt, name, setName, gehe, session])
+    eintraege, setEintraege, ersetze, entferne, anreichern, neuLaden, laedt, name, setName, gehe, session, claude, claudePruefen,
+  }), [eintraege, ersetze, entferne, anreichern, neuLaden, laedt, name, setName, gehe, session, claude, claudePruefen])
 
   if (session === undefined) return <div className="app"><main /></div>
   if (!session) return <div className="app"><Anmelden /></div>
@@ -110,9 +120,10 @@ export default function App() {
   else if (seite === 'suche') inhalt = <Suche app={app} q={route.q} />
   else if (BALD.has(seite)) inhalt = <Bald seite={seite} />
   else if (seite === 'einstellungen') inhalt = <Einstellungen app={app} />
+  else if (seite === 'anreichern') inhalt = <Anreichern app={app} />
   else inhalt = <Heute app={app} />
 
-  const aktiv = seite === 'eintrag' ? null : seite === 'einstellungen' ? null : (NAV.find(n => n[0] === seite)?.[0] || 'heute')
+  const aktiv = seite === 'eintrag' ? null : seite === 'einstellungen' || seite === 'anreichern' ? null : (NAV.find(n => n[0] === seite)?.[0] || 'heute')
 
   return (
     <div className="app">

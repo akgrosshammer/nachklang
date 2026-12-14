@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { sb, probemodus } from '../lib/supabase'
 import { exportiere } from '../lib/export'
-import { fuegeBeispieleEin, entferneBeispiele } from '../lib/daten'
+import { fuegeBeispieleEin, entferneBeispiele, vergissGeraetekopie } from '../lib/daten'
 import { BEISPIELE } from '../lib/beispiele'
 
 let installEvent = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e })
 
 export default function Einstellungen({ app }) {
-  const { eintraege, name, setName, gehe, neuLaden, session } = app
+  const { eintraege, name, setName, gehe, neuLaden, session, claude, claudePruefen } = app
   const [n, setN] = useState(name)
   const [status, setStatus] = useState('')
   const [beschaeftigt, setBeschaeftigt] = useState(false)
@@ -21,9 +21,9 @@ export default function Einstellungen({ app }) {
     return () => removeEventListener('beforeinstallprompt', f)
   }, [])
 
-  async function mache(fn, fertig) {
+  async function mache(fn, fertig, fehlerText = 'Das hat gerade nicht geklappt.') {
     setBeschaeftigt(true); setStatus('')
-    try { await fn(); setStatus(fertig) } catch (err) { console.error(err); setStatus('Das hat gerade nicht geklappt.') }
+    try { await fn(); setStatus(fertig) } catch (err) { console.error(err); setStatus(fehlerText) }
     setBeschaeftigt(false)
   }
 
@@ -39,6 +39,27 @@ export default function Einstellungen({ app }) {
           <button disabled={beschaeftigt}>Speichern</button>
         </div>
       </form>
+
+      {!probemodus && (
+        <>
+          <h2>Claude</h2>
+          {claude ? (
+            <p className="muted">Claude ist verbunden. Es liest Links, Fotos und PDFs, gleicht sie mit deinen Worten ab, schlägt nach dem Sprechen Titel und Kernsatz vor und denkt bei der Suche um die Ecke.</p>
+          ) : (
+            <>
+              <p className="muted">Nachklang läuft ohne Claude und kostet nichts. Festhalten, Diktieren, Anhänge und die Suche funktionieren ganz normal.</p>
+              <p className="muted">Mit Claude kämen dazu: Links und PDFs auslesen, der Abgleich mit deinen eigenen Worten, Vorschläge für Titel und Kernsatz und eine Suche, die auch halbe Gedanken findet. Dafür brauchst du ein kleines Guthaben bei Anthropic. Die Anleitung steht im README unter „Claude dazuschalten“.</p>
+              <button disabled={beschaeftigt} onClick={() => mache(async () => { if (!(await claudePruefen())) throw new Error('nicht bereit') }, 'Claude ist jetzt verbunden.', 'Claude ist noch nicht eingerichtet. Ohne Claude läuft alles andere ganz normal.')}>
+                Nochmal nachsehen
+              </button>
+            </>
+          )}
+        </>
+      )}
+
+      <h2>Mit Claude anreichern, ohne Guthaben</h2>
+      <p className="muted">Exportier deine Sammlung, lass sie in der Claude-App mit deinem Abo lesen und abgleichen und hol das Ergebnis zurück in deine Einträge.</p>
+      <button onClick={() => gehe('anreichern')}>So geht’s</button>
 
       <h2>Deine Daten</h2>
       <p className="muted">Alles, was du festgehalten hast, als ZIP: eine Markdown-Datei pro Eintrag, alles zusammen als JSON und deine Anhänge.</p>
@@ -76,7 +97,7 @@ export default function Einstellungen({ app }) {
         <>
           <h2>Konto</h2>
           <p className="muted">Angemeldet als {session.user?.email}</p>
-          <button onClick={() => sb.auth.signOut()}>Abmelden</button>
+          <button onClick={async () => { await sb.auth.signOut(); vergissGeraetekopie(); app.setEintraege([]) }}>Abmelden</button>
         </>
       )}
 

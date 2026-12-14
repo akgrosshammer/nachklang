@@ -17,7 +17,7 @@ function Treffer({ r, gehe }) {
 }
 
 export default function Suche({ app, q }) {
-  const { eintraege, gehe } = app
+  const { eintraege, gehe, claude } = app
   const [anfrage, setAnfrage] = useState(q.q || '')
   const [extra, setExtra] = useState({ fuer: '', woerter: [] })
   const [denkt, setDenkt] = useState(false)
@@ -29,7 +29,7 @@ export default function Suche({ app, q }) {
   useEffect(() => {
     const a = anfrage.trim()
     history.replaceState(null, '', '#/suche' + (a ? '?q=' + encodeURIComponent(a) : ''))
-    if (a.length < 4 || !eintraege.length) return
+    if (a.length < 4 || !eintraege.length || !claude) return
     let ab = false
     const t = setTimeout(async () => {
       setDenkt(true)
@@ -37,7 +37,7 @@ export default function Suche({ app, q }) {
       if (!ab) { setDenkt(false); if (r?.woerter) setExtra({ fuer: a, woerter: r.woerter }) }
     }, 700)
     return () => { ab = true; clearTimeout(t); setDenkt(false) }
-  }, [anfrage, eintraege.length])
+  }, [anfrage, eintraege.length, claude])
 
   const ergebnisse = useMemo(() => {
     const a = anfrage.trim()

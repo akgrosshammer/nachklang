@@ -4,7 +4,6 @@ import { erstelleEintrag, ki } from '../lib/daten'
 import { useSprache, spracheMoeglich } from '../lib/sprache'
 import { verkleinereFoto, textAusDokument } from '../lib/dateien'
 import { suche } from '../lib/suche'
-import { probemodus } from '../lib/supabase'
 
 const MODI = ['Sprechen', 'Schreiben', 'Link', 'Foto', 'Dokument']
 export const ARTEN = ['Buch', 'Artikel', 'Film', 'Podcast']
@@ -25,7 +24,7 @@ function host(url) {
 }
 
 export default function Festhalten({ app, q }) {
-  const { eintraege, ersetze, anreichern, gehe } = app
+  const { eintraege, ersetze, anreichern, gehe, claude } = app
   const [modus, setModus] = useState(MODI.includes(q.modus) ? q.modus : 'Sprechen')
   const [titel, setTitel] = useState(q.titel || '')
   const [art, setArt] = useState('Sonstiges')
@@ -56,18 +55,20 @@ export default function Festhalten({ app, q }) {
   // Nach dem Sprechen: Claude schlägt Titel und Kernsatz vor (nur in leere Felder, alles änderbar).
   useEffect(() => {
     if (sprache.hoert) { hattePause.current = true; return }
-    if (!hattePause.current || worte.trim().length < 40) return
+    if (!hattePause.current || worte.trim().length < 40 || !claude) return
     hattePause.current = false
     let ab = false
+    const gesendet = worte
     setVorschlag('Claude hört nach …')
-    ki('vorschlag', { text: worte, titel }).then(r => {
+    ki('vorschlag', { text: gesendet, titel }).then(r => {
       if (ab) return
       if (!r || r.fehler) { setVorschlag(''); return }
       if (r.titel) setTitel(t => t || r.titel)
       if (r.art && r.art !== 'Sonstiges') setArt(a => a === 'Sonstiges' ? r.art : a)
       if (r.autor_oder_quelle) setAutor(a => a || r.autor_oder_quelle)
       if (r.kernsatz) setKernsatz(k => k || r.kernsatz)
-      if (r.text_geglaettet) setWorte(r.text_geglaettet)
+      // Nur ersetzen, wenn du in der Zwischenzeit nichts weiter geschrieben oder gesprochen hast.
+      if (r.text_geglaettet) setWorte(w => w === gesendet ? r.text_geglaettet : w)
       setVorschlag('Claude hat Titel und Kernsatz vorgeschlagen. Ändere ruhig, was nicht passt.')
     })
     return () => { ab = true }
@@ -118,7 +119,7 @@ export default function Festhalten({ app, q }) {
         ueberraschung: ueberraschung.trim(), kontext: kontext.trim(),
         status: istDateiModus && leer ? 'unverarbeitet' : 'fertig',
         erfasst_als: modus,
-        quellen_status: probemodus ? 'keine' : 'offen',
+        quellen_status: 'keine',
       }, datei ? [{ typ: modus, file: datei, text: dateiText }] : [])
       ersetze(e)
       anreichern(e)
@@ -168,7 +169,7 @@ export default function Festhalten({ app, q }) {
               <Icon name={sprache.hoert ? 'stopp' : 'mic'} /> {sprache.hoert ? 'Fertig' : worte ? 'Weiter erzählen' : 'Aufnehmen'}
             </button>
             <p className="muted zentriert" style={{ margin: '8px 0 0' }} aria-live="polite">
-              {sprache.fehler || (sprache.hoert ? 'Hört zu …' : vorschlag || 'Erzähl es, wie einer Freundin. Nachklang schreibt mit.')}
+              {sprache.fehler || (sprache.hoert ? 'Hört zu …' : vorschlag || 'Erzähl es, wie einer Freundin. Nachklang schreibt mit, kostenlos über die Spracherkennung deines Handys.')}
             </p>
             {sprache.zwischen && <p className="muted" style={{ fontStyle: 'italic' }}>{sprache.zwischen}</p>}
             <label htmlFor="worte">Was du erzählt hast, korrigierbar</label>
@@ -176,7 +177,7 @@ export default function Festhalten({ app, q }) {
           </>
         ) : (
           <>
-            <p className="hinweis">In diesem Browser geht die Spracheingabe nicht. In Chrome auf deinem Handy klappt es. Hier kannst du einfach schreiben.</p>
+            <p className="hinweis">In diesem Browser geht die Spracheingabe hier nicht. Du kannst aber das Mikrofon auf deiner Handy-Tastatur nutzen, um ins Feld zu diktieren, oder einfach schreiben.</p>
             <label htmlFor="worte">Worum ging's, in deinen Worten?</label>
             <textarea id="worte" value={worte} onChange={e => setWorte(e.target.value)} />
           </>
@@ -217,9 +218,13 @@ export default function Festhalten({ app, q }) {
           <textarea id="worte2" value={worte} onChange={e => setWorte(e.target.value)}
             placeholder={modus === 'Schreiben' ? 'So, wie du es einer Freundin erzählen würdest' : ''}
             style={modus === 'Schreiben' ? undefined : { minHeight: 80 }} />
-          {modus === 'Link' && <p className="muted" style={{ marginTop: 8 }}>Claude liest den Artikel danach und zeigt dir im Eintrag, was du anders verstanden hast.</p>}
+          {modus === 'Link' && <p className="muted" style={{ marginTop: 8 }}>{claude
+            ? 'Claude liest den Artikel danach und zeigt dir im Eintrag, was du anders verstanden hast.'
+            : 'Der Link wird mit deinen Worten gespeichert. Sobald Claude eingerichtet ist, kann es den Artikel lesen und mit deinen Worten abgleichen.'}</p>}
           {modus === 'Foto' && <p className="muted" style={{ marginTop: 8 }}>Ohne Satz landet das Foto unter „Unverarbeitet“ und kommt nicht in den Rückblick.</p>}
-          {modus === 'Dokument' && <p className="muted" style={{ marginTop: 8 }}>Claude liest das Dokument danach und legt dir die Kernaussagen in den Eintrag.</p>}
+          {modus === 'Dokument' && <p className="muted" style={{ marginTop: 8 }}>{claude
+            ? 'Claude liest das Dokument danach und legt dir die Kernaussagen in den Eintrag.'
+            : 'Das Dokument wird sicher mitgespeichert. Sobald Claude eingerichtet ist, kann es die Kernaussagen herauslesen.'}</p>}
         </>
       )}
 
