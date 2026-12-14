@@ -6,7 +6,8 @@
   --line: #dbe3f3;
   --ink: #0d1b3e;
   --soft: #5a6a8f;
-  --acc: #1f4fd1;
+  --acc: #1a42b3;
+  --nacht: #0e1f50;
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: 'Inter Variable', system-ui, sans-serif;
 }
@@ -24,7 +25,7 @@ body {
 }
 @media (min-width: 600px) {
   #root { padding: 24px 12px; }
-  .app { min-height: calc(100dvh - 48px); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 60px #1f4fd11f; }
+  .app { min-height: calc(100dvh - 48px); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 60px #1a42b31f; }
 }
 main { flex: 1; padding: 24px 24px calc(32px + var(--platz-unten, 0px)); }
 
@@ -62,15 +63,17 @@ textarea { min-height: 100px; resize: vertical; }
 /* Das Menü sitzt oben: unten rechts blendet Netlify seinen Hinweis ein. */
 nav.unten {
   position: sticky; top: 0; z-index: 5; order: -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-bottom: 1px solid var(--line); background: #fffffff2; backdrop-filter: blur(6px);
-  padding-top: env(safe-area-inset-top);
+  gap: 8px; background: var(--nacht); padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  box-shadow: 0 6px 20px #0d1b3e1f;
 }
 nav.unten button {
-  border: 0; border-radius: 0; font-size: 12px; color: var(--soft); padding: 10px 2px; min-height: 56px;
-  display: grid; justify-items: center; gap: 2px;
+  border: 0; border-radius: 999px; color: #b7c4ea; padding: 0; min-height: 44px;
+  display: grid; place-items: center; transition: background .2s, color .2s;
 }
-nav.unten button.an { color: var(--acc); }
-nav.unten button.bald { opacity: .45; }
+nav.unten button:hover { background: #ffffff14; }
+nav.unten button.an { background: #fff; color: var(--acc); }
+nav.unten button.bald { opacity: .4; }
+nav.unten button:focus-visible { outline-color: #fff; }
 
 .item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 0; }
 .item b { font-family: var(--serif); font-weight: 500; font-size: 18px; display: block; }
@@ -96,10 +99,10 @@ mark { background: none; color: var(--acc); border-bottom: 1px solid var(--acc);
 .fehler { color: #9b2c2c; }
 .mic {
   width: 96px; height: 96px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center;
-  box-shadow: 0 10px 30px #1f4fd140;
+  box-shadow: 0 10px 30px #1a42b340;
 }
 .mic.an { animation: puls 1.6s ease-in-out infinite; }
-@keyframes puls { 50% { box-shadow: 0 0 0 14px #1f4fd11a, 0 10px 30px #1f4fd140; } }
+@keyframes puls { 50% { box-shadow: 0 0 0 14px #1a42b31a, 0 10px 30px #1a42b340; } }
 @media (prefers-reduced-motion: reduce) { .mic.an { animation: none; } }
 .arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .arten button { border: 0; border-radius: 14px; padding: 10px 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--soft); }
