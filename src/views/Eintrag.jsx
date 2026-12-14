@@ -15,8 +15,12 @@ function Anhang({ a }) {
   )
 }
 
+// Steht ein Eintrag sehr lange auf "liest noch" (z. B. App zwischendurch geschlossen),
+// ist das Lesen abgebrochen. Dann wieder einen Versuch anbieten.
+const haengt = e => e.quellen_status === 'offen' && Date.now() - new Date(e.geaendert_am || e.erstellt_am).getTime() > 3 * 60 * 1000
+
 function Quelle({ e, app }) {
-  const st = e.quellen_status
+  const st = haengt(e) ? 'fehler' : e.quellen_status
   const nochmal = (
     <button className="leise" onClick={() => app.anreichern(e)}>{st === 'fehler' ? 'Nochmal versuchen' : 'Claude fragen'}</button>
   )

@@ -60,29 +60,6 @@ export default function App() {
     if (sb && session && session !== 'probe') await sb.auth.updateUser({ data: { name: n } })
   }, [session])
 
-  // Laden und Synchronisieren
-  const neuLaden = useCallback(async () => {
-    if (!session) return
-    setLaedt(true)
-    try {
-      if (navigator.onLine) await sendeAusstehende()
-      const liste = await ladeEintraege()
-      setEintraege([...ausstehend(), ...liste])
-    } catch (err) {
-      console.warn('Laden nicht möglich, zeige gespeicherte Einträge.', err)
-    } finally {
-      setLaedt(false)
-    }
-  }, [session])
-
-  useEffect(() => {
-    neuLaden()
-    const sichtbar = () => document.visibilityState === 'visible' && neuLaden()
-    addEventListener('online', neuLaden)
-    document.addEventListener('visibilitychange', sichtbar)
-    return () => { removeEventListener('online', neuLaden); document.removeEventListener('visibilitychange', sichtbar) }
-  }, [neuLaden])
-
   const ersetze = useCallback(e => setEintraege(l => l.some(x => x.id === e.id) ? l.map(x => x.id === e.id ? { ...x, ...e } : x) : [e, ...l]), [])
   const entferne = useCallback(id => setEintraege(l => l.filter(x => x.id !== id)), [])
 
@@ -94,6 +71,32 @@ export default function App() {
     if (r?.eintrag) ersetze({ ...r.eintrag, anhaenge: e.anhaenge })
     else ersetze({ ...e, quellen_status: 'fehler', quellen_hinweis: 'Das Auslesen hat gerade nicht geklappt. Du kannst es später noch einmal versuchen.' })
   }, [ersetze])
+
+  // Laden und Synchronisieren
+  const neuLaden = useCallback(async () => {
+    if (!session) return
+    setLaedt(true)
+    try {
+      const nachgereicht = navigator.onLine ? await sendeAusstehende() : []
+      const liste = await ladeEintraege()
+      setEintraege([...ausstehend(), ...liste])
+      // Offline Festgehaltenes jetzt auch von Claude lesen lassen.
+      for (const { neu } of nachgereicht) anreichern(neu)
+    } catch (err) {
+      console.warn('Laden nicht möglich, zeige gespeicherte Einträge.', err)
+    } finally {
+      setLaedt(false)
+    }
+  }, [session, anreichern])
+
+  useEffect(() => {
+    neuLaden()
+    const sichtbar = () => document.visibilityState === 'visible' && neuLaden()
+    addEventListener('online', neuLaden)
+    document.addEventListener('visibilitychange', sichtbar)
+    return () => { removeEventListener('online', neuLaden); document.removeEventListener('visibilitychange', sichtbar) }
+  }, [neuLaden])
+
 
   const app = useMemo(() => ({
     eintraege, setEintraege, ersetze, entferne, anreichern, neuLaden, laedt, name, setName, gehe, session,

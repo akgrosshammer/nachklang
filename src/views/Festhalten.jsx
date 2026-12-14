@@ -4,7 +4,6 @@ import { erstelleEintrag, ki } from '../lib/daten'
 import { useSprache, spracheMoeglich } from '../lib/sprache'
 import { verkleinereFoto, textAusDokument } from '../lib/dateien'
 import { suche } from '../lib/suche'
-import { probemodus } from '../lib/supabase'
 
 const MODI = ['Sprechen', 'Schreiben', 'Link', 'Foto', 'Dokument']
 export const ARTEN = ['Buch', 'Artikel', 'Film', 'Podcast']
@@ -59,15 +58,17 @@ export default function Festhalten({ app, q }) {
     if (!hattePause.current || worte.trim().length < 40) return
     hattePause.current = false
     let ab = false
+    const gesendet = worte
     setVorschlag('Claude hört nach …')
-    ki('vorschlag', { text: worte, titel }).then(r => {
+    ki('vorschlag', { text: gesendet, titel }).then(r => {
       if (ab) return
       if (!r || r.fehler) { setVorschlag(''); return }
       if (r.titel) setTitel(t => t || r.titel)
       if (r.art && r.art !== 'Sonstiges') setArt(a => a === 'Sonstiges' ? r.art : a)
       if (r.autor_oder_quelle) setAutor(a => a || r.autor_oder_quelle)
       if (r.kernsatz) setKernsatz(k => k || r.kernsatz)
-      if (r.text_geglaettet) setWorte(r.text_geglaettet)
+      // Nur ersetzen, wenn du in der Zwischenzeit nichts weiter geschrieben oder gesprochen hast.
+      if (r.text_geglaettet) setWorte(w => w === gesendet ? r.text_geglaettet : w)
       setVorschlag('Claude hat Titel und Kernsatz vorgeschlagen. Ändere ruhig, was nicht passt.')
     })
     return () => { ab = true }
@@ -118,7 +119,7 @@ export default function Festhalten({ app, q }) {
         ueberraschung: ueberraschung.trim(), kontext: kontext.trim(),
         status: istDateiModus && leer ? 'unverarbeitet' : 'fertig',
         erfasst_als: modus,
-        quellen_status: probemodus ? 'keine' : 'offen',
+        quellen_status: 'keine',
       }, datei ? [{ typ: modus, file: datei, text: dateiText }] : [])
       ersetze(e)
       anreichern(e)

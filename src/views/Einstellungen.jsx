@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { sb, probemodus } from '../lib/supabase'
 import { exportiere } from '../lib/export'
-import { fuegeBeispieleEin, entferneBeispiele } from '../lib/daten'
+import { fuegeBeispieleEin, entferneBeispiele, vergissGeraetekopie } from '../lib/daten'
 import { BEISPIELE } from '../lib/beispiele'
 
 let installEvent = null
@@ -76,7 +76,7 @@ export default function Einstellungen({ app }) {
         <>
           <h2>Konto</h2>
           <p className="muted">Angemeldet als {session.user?.email}</p>
-          <button onClick={() => sb.auth.signOut()}>Abmelden</button>
+          <button onClick={async () => { await sb.auth.signOut(); vergissGeraetekopie(); app.setEintraege([]) }}>Abmelden</button>
         </>
       )}
 

@@ -25,6 +25,7 @@ Du brauchst etwa 30 Minuten. Nirgends musst du Code schreiben. Schlüssel gibst 
 
 1. Auf [supabase.com](https://supabase.com) ein kostenloses Konto anlegen und **New project** wählen. Name: `nachklang`. Region: Frankfurt (eu-central-1). Das Datenbank-Passwort kannst du generieren lassen und musst es dir nicht merken.
 2. Wenn das Projekt bereit ist: links **SQL Editor** öffnen, **New query**, den kompletten Inhalt der Datei [`supabase/migrations/20261214000000_nachklang_v1.sql`](supabase/migrations/20261214000000_nachklang_v1.sql) einfügen und **Run** drücken. Das legt die Tabellen und den privaten Speicher für Anhänge an.
+3. Danach noch einmal **New query**, den Inhalt von [`supabase/migrations/20261214010000_nachklang_zugriff.sql`](supabase/migrations/20261214010000_nachklang_zugriff.sql) einfügen und **Run** drücken. Das gibt deiner angemeldeten App Zugriff auf die Tabellen. Neue Supabase-Projekte machen das nicht mehr von selbst, und ohne diesen Schritt kann die App nichts laden oder speichern.
 
 ### 2. Claude-Schlüssel anlegen
 
@@ -38,7 +39,7 @@ Du brauchst etwa 30 Minuten. Nirgends musst du Code schreiben. Schlüssel gibst 
 3. Den gesamten Inhalt der Datei [`supabase/functions/nachklang-ki/index.ts`](supabase/functions/nachklang-ki/index.ts) in den Editor einfügen (vorhandenen Beispielcode ersetzen) und **Deploy** drücken.
 4. Unter **Edge Functions > Secrets** zwei Secrets anlegen:
    - `ANTHROPIC_API_KEY` = dein Schlüssel aus Schritt 2
-   - `ERLAUBTE_EMAIL` = deine E-Mail-Adresse (dann darf nur dein Konto Claude nutzen)
+   - `ERLAUBTE_EMAIL` = deine E-Mail-Adresse (nur dein Konto darf Claude nutzen; ohne dieses Secret bleibt Claude gesperrt)
 
 ### 4. App ins Internet stellen (Netlify)
 

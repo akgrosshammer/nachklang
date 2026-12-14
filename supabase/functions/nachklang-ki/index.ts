@@ -75,6 +75,23 @@ function htmlZuText(html: string) {
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n\n").trim();
 }
 
+// Keine Adressen im internen Netz abrufen (localhost, private IP-Bereiche, Metadaten-Dienste).
+function istInternerHost(host: string) {
+  const h = host.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".internal") || h.endsWith(".local")) return true;
+  if (/^\d+$/.test(h)) return true; // Zahl-Schreibweise einer IP
+  const v4 = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  if (h.includes(":")) {
+    return h === "::" || h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80") || h.startsWith("::ffff:");
+  }
+  return false;
+}
+
 async function ladeLink(url: string): Promise<{ block?: Anthropic.Beta.BetaContentBlockParam; fehler?: string }> {
   let u: URL;
   try {
@@ -83,14 +100,34 @@ async function ladeLink(url: string): Promise<{ block?: Anthropic.Beta.BetaConte
   } catch {
     return { fehler: "Der Link sieht nicht ganz richtig aus." };
   }
+  if (istInternerHost(u.hostname)) return { fehler: "Diese Adresse kann Nachklang nicht öffnen." };
   try {
-    const r = await fetch(u, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; Nachklang/1.0)", "Accept-Language": "de,en;q=0.8" },
-    });
+    // Weiterleitungen selbst verfolgen, damit auch deren Ziel geprüft wird.
+    const signal = AbortSignal.timeout(15000);
+    let r: Response | null = null;
+    for (let i = 0; i < 6; i++) {
+      r = await fetch(u, {
+        redirect: "manual",
+        signal,
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; Nachklang/1.0)", "Accept-Language": "de,en;q=0.8" },
+      });
+      const ziel = r.status >= 300 && r.status < 400 ? r.headers.get("location") : null;
+      if (!ziel) break;
+      await r.body?.cancel();
+      u = new URL(ziel, u);
+      if (!/^https?:$/.test(u.protocol) || istInternerHost(u.hostname)) {
+        return { fehler: "Der Link leitet an eine Adresse weiter, die Nachklang nicht öffnen kann." };
+      }
+      r = null;
+    }
+    if (!r) return { fehler: "Der Link leitet zu oft weiter." };
     if (!r.ok) return { fehler: "Die Seite war nicht erreichbar." };
     const typ = r.headers.get("content-type") || "";
+    const laenge = Number(r.headers.get("content-length") || 0);
+    if (laenge > 25 * 1024 * 1024) {
+      await r.body?.cancel();
+      return { fehler: "Die Datei hinter dem Link ist zu groß." };
+    }
     if (typ.includes("pdf")) {
       const buf = new Uint8Array(await r.arrayBuffer());
       if (buf.byteLength > 25 * 1024 * 1024) return { fehler: "Das PDF hinter dem Link ist zu groß." };
@@ -226,9 +263,14 @@ Deno.serve(async (req) => {
   });
   const { data: { user } } = await sb.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
   if (!user) return json({ fehler: "Nicht angemeldet." }, 401);
-  // Optional, aber empfohlen: nur diese E-Mail-Adresse darf Claude nutzen (Secret ERLAUBTE_EMAIL).
-  const erlaubt = (Deno.env.get("ERLAUBTE_EMAIL") || "").trim().toLowerCase();
-  if (erlaubt && (user.email || "").toLowerCase() !== erlaubt) return json({ fehler: "Nicht erlaubt." }, 403);
+  // Nur diese E-Mail-Adresse darf Claude nutzen (Secret ERLAUBTE_EMAIL, mehrere mit Komma getrennt).
+  // Ohne das Secret ist Claude für alle gesperrt, damit niemand Fremdes auf deine Kosten fragt.
+  const erlaubt = (Deno.env.get("ERLAUBTE_EMAIL") || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (!erlaubt.length) {
+    console.error("Secret ERLAUBTE_EMAIL fehlt: Claude bleibt gesperrt.");
+    return json({ fehler: "In Supabase fehlt noch das Secret ERLAUBTE_EMAIL." }, 403);
+  }
+  if (!erlaubt.includes((user.email || "").toLowerCase())) return json({ fehler: "Nicht erlaubt." }, 403);
 
   let body: Record<string, string>;
   try { body = await req.json(); } catch { return json({ fehler: "Ungültige Anfrage." }, 400); }
