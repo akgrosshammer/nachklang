@@ -110,3 +110,7 @@ mark { background: none; color: var(--acc); border-bottom: 1px solid var(--acc);
 ul.punkte { padding-left: 20px; margin: 0 0 12px; }
 ul.punkte li { margin-bottom: 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.merk .warum { font-family: var(--serif); font-style: italic; color: var(--soft); }
+.merk-tun { padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
+.irgendwann .merk { opacity: .7; }
+.merk .item[aria-expanded="true"] { border-bottom: 0; }

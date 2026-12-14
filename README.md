@@ -1,6 +1,6 @@
 # Nachklang
 
-Eine ruhige, private App, um zu behalten, was du gelesen, gehört und gesehen hast. Version 1 kann **Festhalten**, **Eintrag ansehen** und **Suche** („Woher hab ich das?“), dazu eine schlichte Startseite und den Export. Merkliste, Rückblick und die Nachklang-Karte sind nur leise angedeutet und kommen später.
+Eine ruhige, private App, um zu behalten, was du gelesen, gehört und gesehen hast. Version 1 kann **Festhalten**, **Eintrag ansehen**, **Suche** („Woher hab ich das?“) und die **Merkliste** („Will ich noch“), dazu eine schlichte Startseite und den Export. Rückblick und die Nachklang-Karte sind nur leise angedeutet und kommen später.
 
 Die App ist eine Web-App (PWA): Auf deinem Android-Handy installierst du sie wie eine normale App, am Computer öffnest du sie im Browser. Deine Einträge liegen in deinem eigenen Supabase-Projekt und sind überall gleich.
 
@@ -26,6 +26,7 @@ Du brauchst etwa 20 Minuten. Claude ist dabei nicht nötig und lässt sich spät
 1. Auf [supabase.com](https://supabase.com) ein kostenloses Konto anlegen und **New project** wählen. Name: `nachklang`. Region: Frankfurt (eu-central-1). Das Datenbank-Passwort kannst du generieren lassen und musst es dir nicht merken.
 2. Wenn das Projekt bereit ist: links **SQL Editor** öffnen, **New query**, den kompletten Inhalt der Datei [`supabase/migrations/20261214000000_nachklang_v1.sql`](supabase/migrations/20261214000000_nachklang_v1.sql) einfügen und **Run** drücken. Das legt die Tabellen und den privaten Speicher für Anhänge an.
 3. Danach noch einmal **New query**, den Inhalt von [`supabase/migrations/20261214010000_nachklang_zugriff.sql`](supabase/migrations/20261214010000_nachklang_zugriff.sql) einfügen und **Run** drücken. Das gibt deiner angemeldeten App Zugriff auf die Tabellen und legt Platz für Verbindungen und Muster an, die Claude später findet. Neue Supabase-Projekte machen das nicht mehr von selbst, und ohne diesen Schritt kann die App nichts laden oder speichern.
+4. Und ein drittes Mal: **New query**, den Inhalt von [`supabase/migrations/20261214020000_nachklang_merkliste.sql`](supabase/migrations/20261214020000_nachklang_merkliste.sql) einfügen und **Run** drücken. Das ergänzt die Merkliste um einen Link und „Von wem?“.
 
 ### 2. App ins Internet stellen (Netlify)
 
@@ -101,13 +102,14 @@ Lokal starten (für Entwickler): `npm install`, dann `npm run dev`. Für die Ver
   - `views/` Heute, Festhalten, Eintrag, Bearbeiten, Suche, Einstellungen, Anmelden, „Bald“-Seiten
   - `lib/daten.js` Speichern und Laden über Supabase, mit Zwischenspeicher fürs Lesen ohne Netz und einer Warteschlange für Einträge, die offline entstehen
   - `lib/suche.js` Suche direkt auf dem Gerät: sofort, auch offline; eigene Worte zählen mehr als der Quellentext. Online ergänzt Claude verwandte Wörter, damit auch halbe Gedanken treffen.
+  - `lib/merkliste.js` Merkliste: Bücher, Filme, Artikel, die du noch willst. Ohne Zähler und Erinnerungen; was 90 Tage liegt, rutscht leise nach „Vielleicht irgendwann“. Ein Tipp macht daraus einen Eintrag.
   - `lib/sprache.js` Spracheingabe über die Web Speech API von Chrome (kostenlos)
 - `supabase/migrations/` Datenmodell inklusive der Tabellen für Merkliste, Rückblick und Nachklang-Verlauf, damit diese später ohne Umbau dazukommen
 - `supabase/functions/nachklang-ki/` die einzige Stelle, die mit der Claude API spricht. Der Schlüssel bleibt auf dem Server.
 
 ## Bewusst noch nicht in Version 1
 
-- Merkliste, Monatsrückblick und Nachklang-Karte (nur angedeutet)
+- Monatsrückblick und Nachklang-Karte (nur angedeutet)
 - Audio der Sprachaufnahme mitspeichern (es wird nur der Text gespeichert)
 - Bei sehr großen PDFs nur die ersten Seiten lesen (aktuell: Hinweis bei Dateien über 20 MB)
 - Import eines Exports
