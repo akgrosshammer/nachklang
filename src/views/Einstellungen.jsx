@@ -57,6 +57,10 @@ export default function Einstellungen({ app }) {
         </>
       )}
 
+      <h2>Mit Claude anreichern, ohne Guthaben</h2>
+      <p className="muted">Exportier deine Sammlung, lass sie in der Claude-App mit deinem Abo lesen und abgleichen und hol das Ergebnis zurück in deine Einträge.</p>
+      <button onClick={() => gehe('anreichern')}>So geht’s</button>
+
       <h2>Deine Daten</h2>
       <p className="muted">Alles, was du festgehalten hast, als ZIP: eine Markdown-Datei pro Eintrag, alles zusammen als JSON und deine Anhänge.</p>
       <button disabled={beschaeftigt || !eintraege.length} onClick={() => mache(() => exportiere(eintraege), 'Export ist fertig.')}>

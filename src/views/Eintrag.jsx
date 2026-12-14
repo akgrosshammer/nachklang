@@ -24,7 +24,7 @@ function Quelle({ e, app }) {
   const nochmal = app.claude ? (
     <button className="leise" onClick={() => app.anreichern(e)}>{st === 'fehler' ? 'Nochmal versuchen' : 'Claude fragen'}</button>
   ) : (
-    <p className="muted">Wenn du Claude einrichtest, kann es die Quelle lesen und mit deinen Worten abgleichen. <button className="leise" onClick={() => app.gehe('einstellungen')}>Mehr dazu</button></p>
+    <p className="muted">Claude kann die Quelle lesen und mit deinen Worten abgleichen, auch ohne Guthaben über deine Claude-App. <button className="leise" onClick={() => app.gehe('anreichern')}>So geht’s</button></p>
   )
   return (
     <details style={{ marginTop: 8 }}>
@@ -94,6 +94,18 @@ export default function Eintrag({ app, id }) {
       {(e.anhaenge || []).map(a => <Anhang key={a.id} a={a} />)}
 
       <Quelle e={e} app={app} />
+
+      {(e.verbindungen || []).length > 0 && (
+        <>
+          <p className="muted" style={{ marginTop: 16 }}>Klingt zusammen mit</p>
+          {e.verbindungen.map(v => ({ ...v, ziel: eintraege.find(x => x.id === v.id) })).filter(v => v.ziel).map(v => (
+            <button key={v.id} className="item" onClick={() => gehe(`eintrag/${v.id}`)}>
+              <b>{v.ziel.titel || 'Ohne Titel'}</b>
+              {v.warum && <span className="schnipsel">{v.warum}</span>}
+            </button>
+          ))}
+        </>
+      )}
 
       <div className="row" style={{ marginTop: 28 }}>
         <button onClick={() => gehe(`eintrag/${e.id}/bearbeiten`)}>Bearbeiten</button>

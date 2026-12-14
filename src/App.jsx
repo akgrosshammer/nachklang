@@ -10,6 +10,7 @@ import Suche from './views/Suche'
 import Bald from './views/Bald'
 import Einstellungen from './views/Einstellungen'
 import Anmelden from './views/Anmelden'
+import Anreichern from './views/Anreichern'
 
 const NAV = [
   ['heute', 'Heute'], ['festhalten', 'Festhalten'], ['merkliste', 'Merkliste'], ['suche', 'Suche'], ['rueckblick', 'Rückblick'],
@@ -119,9 +120,10 @@ export default function App() {
   else if (seite === 'suche') inhalt = <Suche app={app} q={route.q} />
   else if (BALD.has(seite)) inhalt = <Bald seite={seite} />
   else if (seite === 'einstellungen') inhalt = <Einstellungen app={app} />
+  else if (seite === 'anreichern') inhalt = <Anreichern app={app} />
   else inhalt = <Heute app={app} />
 
-  const aktiv = seite === 'eintrag' ? null : seite === 'einstellungen' ? null : (NAV.find(n => n[0] === seite)?.[0] || 'heute')
+  const aktiv = seite === 'eintrag' ? null : seite === 'einstellungen' || seite === 'anreichern' ? null : (NAV.find(n => n[0] === seite)?.[0] || 'heute')
 
   return (
     <div className="app">

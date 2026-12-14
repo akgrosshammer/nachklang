@@ -113,6 +113,7 @@ async function sendeAusstehendeJetzt() {
 export function vergissGeraetekopie() {
   localStorage.removeItem(CACHE)
   localStorage.removeItem('nachklang-name')
+  localStorage.removeItem(MUSTER)
 }
 
 export async function aktualisiereEintrag(id, felder) {
@@ -176,6 +177,29 @@ export async function ki(aktion, daten) {
   if (probemodus || !navigator.onLine) return null
   const { data, error } = await sb.functions.invoke('nachklang-ki', { body: { aktion, ...daten } })
   if (error) { console.warn('Claude nicht erreichbar:', error); return null }
+  return data
+}
+
+// Muster über mehrere Einträge hinweg (kommen aus der Anreicherung mit Claude).
+const MUSTER = 'nachklang-muster'
+export async function ladeMuster() {
+  if (probemodus) return lies(MUSTER, [])
+  const { data, error } = await sb.from('muster').select('*').order('erstellt_am', { ascending: false })
+  if (error) throw error
+  schreib(MUSTER, data)
+  return data
+}
+export const gecachteMuster = () => lies(MUSTER, [])
+
+export async function speichereMuster(liste) {
+  if (!liste.length) return []
+  if (probemodus) {
+    const neu = liste.map(m => ({ ...m, id: neueId(), erstellt_am: new Date().toISOString() }))
+    schreib(MUSTER, [...neu, ...lies(MUSTER, [])])
+    return neu
+  }
+  const { data, error } = await sb.from('muster').insert(liste).select()
+  if (error) throw error
   return data
 }
 

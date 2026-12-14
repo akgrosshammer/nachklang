@@ -25,7 +25,7 @@ Du brauchst etwa 20 Minuten. Claude ist dabei nicht nötig und lässt sich spät
 
 1. Auf [supabase.com](https://supabase.com) ein kostenloses Konto anlegen und **New project** wählen. Name: `nachklang`. Region: Frankfurt (eu-central-1). Das Datenbank-Passwort kannst du generieren lassen und musst es dir nicht merken.
 2. Wenn das Projekt bereit ist: links **SQL Editor** öffnen, **New query**, den kompletten Inhalt der Datei [`supabase/migrations/20261214000000_nachklang_v1.sql`](supabase/migrations/20261214000000_nachklang_v1.sql) einfügen und **Run** drücken. Das legt die Tabellen und den privaten Speicher für Anhänge an.
-3. Danach noch einmal **New query**, den Inhalt von [`supabase/migrations/20261214010000_nachklang_zugriff.sql`](supabase/migrations/20261214010000_nachklang_zugriff.sql) einfügen und **Run** drücken. Das gibt deiner angemeldeten App Zugriff auf die Tabellen. Neue Supabase-Projekte machen das nicht mehr von selbst, und ohne diesen Schritt kann die App nichts laden oder speichern.
+3. Danach noch einmal **New query**, den Inhalt von [`supabase/migrations/20261214010000_nachklang_zugriff.sql`](supabase/migrations/20261214010000_nachklang_zugriff.sql) einfügen und **Run** drücken. Das gibt deiner angemeldeten App Zugriff auf die Tabellen und legt Platz für Verbindungen und Muster an, die Claude später findet. Neue Supabase-Projekte machen das nicht mehr von selbst, und ohne diesen Schritt kann die App nichts laden oder speichern.
 
 ### 2. App ins Internet stellen (Netlify)
 
@@ -64,6 +64,16 @@ Falls das Projekt doch einmal pausiert: im Supabase-Dashboard auf **Restore** dr
 Nachklang läuft komplett ohne Claude und kostet dann nichts. Festhalten in eigenen Worten, Diktieren über die Spracherkennung deines Handys, Links, Fotos und PDFs als Anhang und die Suche funktionieren ganz normal.
 
 Mit Claude kommen dazu: Links und PDFs auslesen, der Abgleich der Quelle mit deinen eigenen Worten, Vorschläge für Titel und Kernsatz nach dem Sprechen und eine Suche, die auch halbe Gedanken findet. Das kostet ein wenig Guthaben (siehe oben). Sobald die beiden Schritte erledigt sind, tippst du in Nachklang unter **Einstellungen > Claude** auf **Nochmal nachsehen**. Ältere Einträge kannst du danach einzeln mit **Claude fragen** auslesen lassen.
+
+### Ohne Guthaben: mit deiner Claude-App anreichern
+
+Wenn du ein Claude-Abo hast, geht das Anreichern auch ganz ohne API-Guthaben. In Nachklang unter **Einstellungen > Mit Claude anreichern** steht alles in drei Schritten:
+
+1. **Exportieren:** nur die Einträge, die noch nicht angereichert sind, oder alle. Du bekommst eine Datei mit deinen Einträgen und einer fertigen Anleitung für Claude, bei Anhängen als ZIP mit deinen Fotos und PDFs.
+2. **In Claude hochladen:** alle Dateien in einen neuen Chat ziehen und „Bitte folge der Anleitung in der Datei.“ schreiben. Claude erstellt die Datei `nachklang-anreicherung.json`.
+3. **Zurückholen:** diese Datei in Nachklang auswählen (oder Claudes Antwort einfügen). Thema, Zusammenfassung, Kernpunkte, Abgleich, Verbindungen zwischen Einträgen und Muster über die ganze Sammlung landen in der App. Deine eigenen Worte werden nie verändert.
+
+Das kannst du so oft wiederholen, wie du magst, zum Beispiel einmal im Monat.
 
 ### Schritt A: Claude-Schlüssel anlegen
 
