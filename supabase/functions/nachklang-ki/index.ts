@@ -5,6 +5,7 @@
 //   { aktion: "vorschlag", text, titel? }   -> Titel, Art, Autor, Kernsatz vorschlagen (nichts wird gespeichert)
 //   { aktion: "suchwoerter", q }            -> verwandte Wörter für die Suche
 //   { aktion: "anreichern", eintrag_id }    -> Quelle lesen, Thema vergeben, Ergebnis im Eintrag speichern
+//   { aktion: "status" }                    -> { bereit, grund }: ist Claude eingerichtet? (kostet nichts)
 
 import Anthropic from "npm:@anthropic-ai/sdk@^1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -12,7 +13,10 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 
 // Modell ist über das Secret CLAUDE_MODEL umstellbar, z. B. "claude-haiku-5-5" für noch weniger Kosten.
 const MODEL = Deno.env.get("CLAUDE_MODEL") || "claude-opus-5-5";
-const anthropic = new Anthropic(); // liest ANTHROPIC_API_KEY
+// Erst beim ersten echten Aufruf anlegen: Ohne Schlüssel soll die Funktion trotzdem starten
+// und der App sagen können, dass Claude noch nicht eingerichtet ist.
+let anthropicClient: Anthropic | null = null;
+const anthropic = () => (anthropicClient ??= new Anthropic()); // liest ANTHROPIC_API_KEY
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -56,7 +60,7 @@ async function frageClaude(
     params.betas = ["server-side-fallback-2026-07-01"];
     params.fallbacks = "default";
   }
-  const res = await anthropic.beta.messages.create(params);
+  const res = await anthropic().beta.messages.create(params);
   if (res.stop_reason === "refusal") throw new Error("Claude hat diese Anfrage abgelehnt.");
   if (res.stop_reason === "max_tokens") throw new Error("Die Antwort wurde zu lang.");
   const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
@@ -274,6 +278,11 @@ Deno.serve(async (req) => {
 
   let body: Record<string, string>;
   try { body = await req.json(); } catch { return json({ fehler: "Ungültige Anfrage." }, 400); }
+
+  // Ohne Claude-Schlüssel läuft Nachklang einfach ohne Claude weiter.
+  const hatSchluessel = Boolean((Deno.env.get("ANTHROPIC_API_KEY") || "").trim());
+  if (body.aktion === "status") return json({ bereit: hatSchluessel, grund: hatSchluessel ? "" : "kein_schluessel" });
+  if (!hatSchluessel) return json({ fehler: "Claude ist noch nicht eingerichtet.", grund: "kein_schluessel" }, 503);
 
   try {
     if (body.aktion === "vorschlag") {

@@ -152,6 +152,25 @@ export async function anhangBlob(a) {
   return data
 }
 
+// Ist Claude eingerichtet? Nachklang funktioniert auch ohne: Festhalten, Diktieren und Suche
+// brauchen Claude nicht. Das Ergebnis wird gemerkt, damit die App offline weiß, was sie anbieten kann.
+const CLAUDE = 'nachklang-claude'
+export const claudeGemerkt = () => (probemodus ? false : lies(CLAUDE, false) === true)
+
+export async function pruefeClaude() {
+  if (probemodus) return false
+  if (!navigator.onLine) return claudeGemerkt()
+  try {
+    const { data, error } = await sb.functions.invoke('nachklang-ki', { body: { aktion: 'status' } })
+    // Fehlt die Funktion (Claude nie eingerichtet) oder ist der Zugang gesperrt, gilt: ohne Claude.
+    const bereit = !error && data?.bereit === true
+    schreib(CLAUDE, bereit)
+    return bereit
+  } catch {
+    return claudeGemerkt()
+  }
+}
+
 // Claude über die Supabase Edge Function. Gibt null zurück, wenn Claude nicht erreichbar ist.
 export async function ki(aktion, daten) {
   if (probemodus || !navigator.onLine) return null

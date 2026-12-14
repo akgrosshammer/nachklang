@@ -21,8 +21,10 @@ const haengt = e => e.quellen_status === 'offen' && Date.now() - new Date(e.geae
 
 function Quelle({ e, app }) {
   const st = haengt(e) ? 'fehler' : e.quellen_status
-  const nochmal = (
+  const nochmal = app.claude ? (
     <button className="leise" onClick={() => app.anreichern(e)}>{st === 'fehler' ? 'Nochmal versuchen' : 'Claude fragen'}</button>
+  ) : (
+    <p className="muted">Wenn du Claude einrichtest, kann es die Quelle lesen und mit deinen Worten abgleichen. <button className="leise" onClick={() => app.gehe('einstellungen')}>Mehr dazu</button></p>
   )
   return (
     <details style={{ marginTop: 8 }}>
