@@ -20,6 +20,40 @@ export function ArtWahl({ art, setArt }) {
   )
 }
 
+// Sanfte Anstöße fürs Erzählen und Schreiben. Alles freiwillig: Wer gleich loslegen mag, übersieht sie einfach.
+const FRAGEN = [
+  { frage: 'Worum ging’s, in einem Satz?', anfang: 'Im Kern geht es darum, ' },
+  { frage: 'Was hat dich überrascht?', anfang: 'Überrascht hat mich, ' },
+  { frage: 'Was hat das mit dir zu tun?', anfang: 'Für mich heißt das: ' },
+]
+
+function Fragen() {
+  return (
+    <div className="fragen" aria-label="Wenn du magst, entlang dieser Fragen">
+      <p className="muted" style={{ margin: 0 }}>Wenn du magst, entlang dieser Fragen:</p>
+      <ul>{FRAGEN.map(f => <li key={f.frage}>{f.frage}</li>)}</ul>
+    </div>
+  )
+}
+
+function Anstoesse({ worte, setWorte, feld }) {
+  function nimm(anfang) {
+    setWorte(w => (w.trim() ? w.trimEnd() + '\n\n' : '') + anfang)
+    setTimeout(() => {
+      const t = document.getElementById(feld)
+      if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length) }
+    }, 0)
+  }
+  const offen = FRAGEN.filter(f => !worte.includes(f.anfang.trim()))
+  if (!offen.length) return null
+  return (
+    <div className="row klein anstoesse" role="group" aria-label="Anstöße zum Schreiben">
+      <span className="muted">Anstoß gefällig?</span>
+      {offen.map(f => <button type="button" key={f.frage} onClick={() => nimm(f.anfang)}>{f.frage}</button>)}
+    </div>
+  )
+}
+
 function host(url) {
   try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' }
 }
@@ -185,6 +219,7 @@ export default function Festhalten({ app, q }) {
             <p className="muted zentriert" style={{ margin: '8px 0 0' }} aria-live="polite">
               {sprache.fehler || (sprache.hoert ? 'Hört zu …' : vorschlag || 'Erzähl es, wie einer Freundin. Nachklang schreibt mit, kostenlos über die Spracherkennung deines Handys.')}
             </p>
+            {!vorschlag && <Fragen />}
             {sprache.zwischen && <p className="muted" style={{ fontStyle: 'italic' }}>{sprache.zwischen}</p>}
             <label htmlFor="worte">Was du erzählt hast, korrigierbar</label>
             <textarea id="worte" value={worte} onChange={e => setWorte(e.target.value)} />
@@ -194,6 +229,7 @@ export default function Festhalten({ app, q }) {
             <p className="hinweis">In diesem Browser geht die Spracheingabe hier nicht. Du kannst aber das Mikrofon auf deiner Handy-Tastatur nutzen, um ins Feld zu diktieren, oder einfach schreiben.</p>
             <label htmlFor="worte">Worum ging's, in deinen Worten?</label>
             <textarea id="worte" value={worte} onChange={e => setWorte(e.target.value)} />
+            <Anstoesse worte={worte} setWorte={setWorte} feld="worte" />
           </>
         )
       )}
@@ -232,6 +268,7 @@ export default function Festhalten({ app, q }) {
           <textarea id="worte2" value={worte} onChange={e => setWorte(e.target.value)}
             placeholder={modus === 'Schreiben' ? 'So, wie du es einer Freundin erzählen würdest' : ''}
             style={modus === 'Schreiben' ? undefined : { minHeight: 80 }} />
+          <Anstoesse worte={worte} setWorte={setWorte} feld="worte2" />
           {modus === 'Link' && <p className="muted" style={{ marginTop: 8 }}>{claude
             ? 'Claude liest den Artikel danach und zeigt dir im Eintrag, was du anders verstanden hast.'
             : 'Der Link wird mit deinen Worten gespeichert. Sobald Claude eingerichtet ist, kann es den Artikel lesen und mit deinen Worten abgleichen.'}</p>}

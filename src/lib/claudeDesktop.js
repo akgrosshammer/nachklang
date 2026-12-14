@@ -148,8 +148,13 @@ export function leseAnreicherung(text) {
   const a = s.indexOf('{'), b = s.lastIndexOf('}')
   if (a >= 0 && b > a) kandidaten.push(s.slice(a, b + 1))
   for (const k of kandidaten) {
+    // Erst unverändert lesen: Deutsche „Anführungszeichen“ im Text sind gültiges JSON und
+    // dürfen nicht angefasst werden. Nur wenn das scheitert (z. B. weil ein Chat die Gerade-
+    // in typografische Anführungszeichen verwandelt hat), mit begradigten Zeichen versuchen.
     let d
-    try { d = JSON.parse(k.trim().replace(/[“”]/g, '"')) } catch { continue }
+    try { d = JSON.parse(k.trim()) } catch {
+      try { d = JSON.parse(k.trim().replace(/[“”]/g, '"')) } catch { continue }
+    }
     const liste = Array.isArray(d) ? d : Array.isArray(d?.eintraege) ? d.eintraege : []
     const muster = Array.isArray(d?.muster) ? d.muster : []
     if (liste.some(x => x && typeof x === 'object' && x.id) || muster.length) return { eintraege: liste, muster }
