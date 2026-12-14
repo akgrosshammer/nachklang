@@ -4,6 +4,7 @@ import { erstelleEintrag, ki } from '../lib/daten'
 import { useSprache, spracheMoeglich } from '../lib/sprache'
 import { verkleinereFoto, textAusDokument } from '../lib/dateien'
 import { suche } from '../lib/suche'
+import { gecachteMerkliste, wurdeEintrag } from '../lib/merkliste'
 
 const MODI = ['Sprechen', 'Schreiben', 'Link', 'Foto', 'Dokument']
 export const ARTEN = ['Buch', 'Artikel', 'Film', 'Podcast']
@@ -25,12 +26,14 @@ function host(url) {
 
 export default function Festhalten({ app, q }) {
   const { eintraege, ersetze, anreichern, gehe, claude } = app
-  const [modus, setModus] = useState(MODI.includes(q.modus) ? q.modus : 'Sprechen')
-  const [titel, setTitel] = useState(q.titel || '')
-  const [art, setArt] = useState('Sonstiges')
-  const [autor, setAutor] = useState('')
+  // Von der Merkliste: Titel, Art, Autor und Link sind schon da.
+  const [merk, setMerk] = useState(() => (q.merk && gecachteMerkliste().find(m => m.id === q.merk)) || null)
+  const [modus, setModus] = useState(MODI.includes(q.modus) ? q.modus : merk ? (merk.url ? 'Link' : 'Schreiben') : 'Sprechen')
+  const [titel, setTitel] = useState(q.titel || merk?.titel || '')
+  const [art, setArt] = useState(merk?.art || 'Sonstiges')
+  const [autor, setAutor] = useState(merk?.autor_oder_quelle || '')
   const [worte, setWorte] = useState('')
-  const [url, setUrl] = useState('')
+  const [url, setUrl] = useState(merk?.url || '')
   const [kernsatz, setKernsatz] = useState('')
   const [ueberraschung, setUeberraschung] = useState('')
   const [kontext, setKontext] = useState('')
@@ -123,9 +126,15 @@ export default function Festhalten({ app, q }) {
       }, datei ? [{ typ: modus, file: datei, text: dateiText }] : [])
       ersetze(e)
       anreichern(e)
+      // Der Merkliste-Punkt ist damit erledigt und verschwindet leise von der Liste.
+      if (merk) {
+        if (!e.id.startsWith('lokal-')) await wurdeEintrag(merk.id, e.id).catch(err => console.warn('Merkliste nicht aktualisiert', err))
+        setMerk(null)
+      }
       setMeldung({ text: e._ausstehend
         ? 'Behalten. Gerade ist keine Verbindung, ich speichere es, sobald du wieder online bist.'
         : istDateiModus && leer ? 'Behalten. Es wartet unter „Unverarbeitet“, bis du einen Satz dazu schreibst.'
+        : merk ? 'Behalten und von der Merkliste genommen. Irgendwann taucht es wieder auf.'
         : 'Behalten. Irgendwann taucht es wieder auf.', id: e.id })
       setTitel(''); setArt('Sonstiges'); setAutor(''); setWorte(''); setUrl(''); setKernsatz('')
       setUeberraschung(''); setKontext(''); setDatei(null); setDateiText(''); setVorschlag('')
@@ -150,6 +159,11 @@ export default function Festhalten({ app, q }) {
           {meldung.id && !meldung.id.startsWith('lokal-') && (
             <button type="button" className="leise" style={{ display: 'block' }} onClick={() => gehe(`eintrag/${meldung.id}`)}>Ansehen</button>
           )}
+        </div>
+      )}
+      {merk && (
+        <div className="hinweis" style={{ marginBottom: 12 }}>
+          Von deiner Merkliste{merk.warum ? <>. Du wolltest es, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merk.warum}</span></> : '.'}
         </div>
       )}
       <p className="muted">Wie willst du es festhalten?</p>

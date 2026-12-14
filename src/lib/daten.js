@@ -114,6 +114,7 @@ export function vergissGeraetekopie() {
   localStorage.removeItem(CACHE)
   localStorage.removeItem('nachklang-name')
   localStorage.removeItem(MUSTER)
+  localStorage.removeItem('nachklang-merkliste')
 }
 
 export async function aktualisiereEintrag(id, felder) {

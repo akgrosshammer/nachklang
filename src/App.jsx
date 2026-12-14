@@ -8,6 +8,7 @@ import Eintrag from './views/Eintrag'
 import Bearbeiten from './views/Bearbeiten'
 import Suche from './views/Suche'
 import Bald from './views/Bald'
+import Merkliste from './views/Merkliste'
 import Einstellungen from './views/Einstellungen'
 import Anmelden from './views/Anmelden'
 import Anreichern from './views/Anreichern'
@@ -15,7 +16,7 @@ import Anreichern from './views/Anreichern'
 const NAV = [
   ['heute', 'Heute'], ['festhalten', 'Festhalten'], ['merkliste', 'Merkliste'], ['suche', 'Suche'], ['rueckblick', 'Rückblick'],
 ]
-const BALD = new Set(['merkliste', 'rueckblick'])
+const BALD = new Set(['rueckblick'])
 
 function leseRoute() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''))
@@ -118,6 +119,7 @@ export default function App() {
   else if (seite === 'eintrag' && sub === 'bearbeiten') inhalt = <Bearbeiten app={app} id={id} key={id} />
   else if (seite === 'eintrag') inhalt = <Eintrag app={app} id={id} key={id} />
   else if (seite === 'suche') inhalt = <Suche app={app} q={route.q} />
+  else if (seite === 'merkliste') inhalt = <Merkliste app={app} />
   else if (BALD.has(seite)) inhalt = <Bald seite={seite} />
   else if (seite === 'einstellungen') inhalt = <Einstellungen app={app} />
   else if (seite === 'anreichern') inhalt = <Anreichern app={app} />

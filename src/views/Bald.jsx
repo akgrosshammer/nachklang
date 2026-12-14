@@ -1,5 +1,4 @@
 const TEXT = {
-  merkliste: ['Will ich noch', 'Bald: eine Sammlung von Neugier für Bücher, Filme und Artikel, die du noch willst.'],
   rueckblick: ['Rückblick', 'Bald: ein Rückblick, sobald sich in deinen Einträgen ein Muster zeigt.'],
 }
 

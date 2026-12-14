@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { relativ } from '../lib/zeit'
 import { anhangUrl, loescheEintrag } from '../lib/daten'
 import { probemodus } from '../lib/supabase'
+import { gecachteMerkliste } from '../lib/merkliste'
 
 function Anhang({ a }) {
   const [url, setUrl] = useState(null)
@@ -69,6 +70,7 @@ export default function Eintrag({ app, id }) {
     catch { setFehler('Löschen hat gerade nicht geklappt.') }
   }
 
+  const merkWarum = gecachteMerkliste().find(m => m.wird_zu_eintrag_id === e.id)?.warum
   const kopf = [e.art !== 'Sonstiges' && e.art, e.autor_oder_quelle !== e.art && e.autor_oder_quelle, relativ(e.erstellt_am)].filter(Boolean).join(' · ')
 
   return (
@@ -89,6 +91,7 @@ export default function Eintrag({ app, id }) {
       {e.status === 'unverarbeitet' && (
         <div className="hinweis">Noch ohne deinen Satz. <button className="leise" onClick={() => gehe(`eintrag/${e.id}/bearbeiten`)}>Jetzt einen Satz dazu schreiben</button></div>
       )}
+      {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
       {e.ueberraschung && <><p className="muted" style={{ marginTop: 16 }}>Was dich überrascht hat</p><p>{e.ueberraschung}</p></>}
 
       {(e.anhaenge || []).map(a => <Anhang key={a.id} a={a} />)}
