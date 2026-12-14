@@ -1,0 +1,33 @@
+// Beispieleinträge aus dem Prototyp, damit Suche und Einträge sofort ausprobiert werden können.
+const tageZurueck = t => new Date(Date.now() - t * 86400000).toISOString()
+
+export const BEISPIELE = [
+  { titel: 'Why We Sleep', autor_oder_quelle: 'Matthew Walker', art: 'Buch', erstellt_am: tageZurueck(92),
+    eigene_worte: 'Schlaf ist kein Pausenmodus, sondern aktive Arbeit: Das Gehirn sortiert und festigt, was tagsüber passiert ist.',
+    kernsatz: 'Wer nach dem Lernen schläft, behält deutlich mehr. Eine Nacht wenig Schlaf merkt man noch Tage später.',
+    ueberraschung: 'Dass schon eine kurze Nacht die Erinnerung an den Vortag messbar schwächt.',
+    kontext: 'Im Zug nach Wien gelesen', thema: 'Schlaf',
+    quellen_zusammenfassung: 'Kernthese laut Buch: Schlaf ist die Grundlage für Gedächtnis, Gesundheit und Gefühlsregulation. Walker beschreibt, wie Tiefschlaf Erlebtes vom Kurz- ins Langzeitgedächtnis verschiebt.' },
+  { titel: 'The Case for Boredom', autor_oder_quelle: 'The Atlantic', art: 'Artikel', erstellt_am: tageZurueck(36),
+    eigene_worte: 'Langeweile ist der Raum, in dem Gedanken sich setzen. Wenn ich jede Lücke mit dem Handy fülle, klingt nichts nach.',
+    kernsatz: 'Leerlauf ist keine verlorene Zeit, sondern Verdauungszeit.',
+    ueberraschung: 'Dass Menschen im Experiment lieber einen leichten Stromschlag wählen, als 15 Minuten allein mit ihren Gedanken zu sein.',
+    kontext: 'Sonntagmorgen, Küche', thema: 'Aufmerksamkeit',
+    quellen_zusammenfassung: 'Der Artikel verbindet Forschung zum Default Mode Network mit Alltagsbeobachtungen und plädiert für bewusst ungefüllte Momente.' },
+  { titel: 'Klara und die Sonne', autor_oder_quelle: 'Kazuo Ishiguro', art: 'Buch', erstellt_am: tageZurueck(15),
+    eigene_worte: 'Eine künstliche Freundin beobachtet eine Familie so genau, dass sie mehr über Liebe versteht als die Menschen selbst.',
+    kernsatz: 'Was einen Menschen ausmacht, steckt vielleicht nicht in ihm, sondern in denen, die ihn lieben.',
+    ueberraschung: 'Wie ruhig und fast fröhlich ein so trauriges Buch erzählt ist.', kontext: '', thema: 'Menschsein',
+    quellen_zusammenfassung: 'Roman über Klara, eine KI-Begleiterin, die für ein krankes Mädchen ausgewählt wird. Themen: Einsamkeit, Hoffnung, was Menschsein bedeutet.' },
+  { titel: 'Wie Nickerchen das Lernen retten', autor_oder_quelle: 'Zeit Online', art: 'Artikel', erstellt_am: tageZurueck(10),
+    eigene_worte: '20 Minuten Mittagsschlaf reichen, damit das Gehirn Neues besser sortiert. Länger wird es eher dösig.',
+    kernsatz: 'Ein kurzer Schlaf am Tag ist wie Speichern zwischendurch.', ueberraschung: '',
+    kontext: 'In der Mittagspause', thema: 'Schlaf',
+    quellen_zusammenfassung: 'Bericht über Studien zu Kurzschlaf und Gedächtnis; empfiehlt 10 bis 20 Minuten am frühen Nachmittag.' },
+  { titel: 'Huberman Lab: Licht am Morgen', autor_oder_quelle: 'Andrew Huberman', art: 'Podcast', erstellt_am: tageZurueck(21),
+    eigene_worte: 'Morgens nach draußen ins Licht stellt die innere Uhr, und abends wird man dann von selbst müde.',
+    kernsatz: 'Der Schlaf beginnt eigentlich schon am Morgen.',
+    ueberraschung: 'Dass bewölktes Tageslicht immer noch heller ist als jede Wohnung.',
+    kontext: 'Beim Spazierengehen gehört', thema: 'Schlaf',
+    quellen_zusammenfassung: 'Episode über zirkadiane Rhythmen, Cortisol am Morgen und Melatonin am Abend.' },
+].map(b => ({ ...b, erfasst_als: 'Beispiel', quellen_status: 'fertig', status: 'fertig' }))
