@@ -20,6 +20,41 @@ function Anhang({ a }) {
 // ist das Lesen abgebrochen. Dann wieder einen Versuch anbieten.
 const haengt = e => e.quellen_status === 'offen' && Date.now() - new Date(e.geaendert_am || e.erstellt_am).getTime() > 3 * 60 * 1000
 
+// Was Claude aus der Quelle gelesen hat: Zusammenfassung, Kernpunkte, Abgleich.
+function QuellenText({ e }) {
+  return (
+    <>
+      <p>{e.quellen_zusammenfassung}</p>
+      {(e.quellen_kernpunkte || []).length > 0 && (
+        <ul className="punkte">{e.quellen_kernpunkte.map((p, i) => <li key={i}>{p}</li>)}</ul>
+      )}
+      {e.quellen_abgleich && (
+        <div className="card"><p className="muted">Im Abgleich mit deinen Worten</p><p style={{ margin: 0 }}>{e.quellen_abgleich}</p></div>
+      )}
+      {e.quellen_hinweis && <p className="muted">{e.quellen_hinweis}</p>}
+    </>
+  )
+}
+
+// Ist ein Eintrag angereichert, steht Claudes Fassung vorn. Deine ursprünglichen Notizen
+// (Sprachnotiz, Foto, Text) bleiben gespeichert, für die Suche und spätere Anreicherungen,
+// und liegen eingeklappt unter "Original anzeigen".
+const istAngereichert = e => !!String(e.quellen_zusammenfassung || '').trim() && !(e.quellen_status === 'offen' && !haengt(e))
+
+function Original({ e }) {
+  const anh = e.anhaenge || []
+  if (!e.eigene_worte && !e.ueberraschung && !anh.length) return null
+  const teile = [e.eigene_worte && (e.erfasst_als === 'Sprechen' ? 'Sprachnotiz' : 'deine Worte'), ...new Set(anh.map(a => a.typ))].filter(Boolean)
+  return (
+    <details className="original">
+      <summary>Original anzeigen <span className="muted">({teile.join(', ')})</span></summary>
+      {e.eigene_worte && <p className="wortlaut">{e.eigene_worte}</p>}
+      {e.ueberraschung && <><p className="muted" style={{ marginTop: 16 }}>Was dich überrascht hat</p><p>{e.ueberraschung}</p></>}
+      {anh.map(a => <Anhang key={a.id} a={a} />)}
+    </details>
+  )
+}
+
 function Quelle({ e, app }) {
   const st = haengt(e) ? 'fehler' : e.quellen_status
   const nochmal = app.claude ? (
@@ -35,18 +70,7 @@ function Quelle({ e, app }) {
       {st !== 'offen' && st !== 'fehler' && !e.quellen_zusammenfassung && (
         <><p className="muted">Hierzu gibt es noch keine Zusammenfassung der Quelle.</p>{!probemodus && !e._ausstehend && nochmal}</>
       )}
-      {e.quellen_zusammenfassung && st !== 'offen' && (
-        <>
-          <p>{e.quellen_zusammenfassung}</p>
-          {(e.quellen_kernpunkte || []).length > 0 && (
-            <ul className="punkte">{e.quellen_kernpunkte.map((p, i) => <li key={i}>{p}</li>)}</ul>
-          )}
-          {e.quellen_abgleich && (
-            <div className="card"><p className="muted">Im Abgleich mit deinen Worten</p><p style={{ margin: 0 }}>{e.quellen_abgleich}</p></div>
-          )}
-          {e.quellen_hinweis && <p className="muted">{e.quellen_hinweis}</p>}
-        </>
-      )}
+      {e.quellen_zusammenfassung && st !== 'offen' && <QuellenText e={e} />}
       <p className="muted">Erst deine Erinnerung, dann der Abgleich.</p>
     </details>
   )
@@ -70,6 +94,7 @@ export default function Eintrag({ app, id }) {
     catch { setFehler('Löschen hat gerade nicht geklappt.') }
   }
 
+  const angereichert = istAngereichert(e)
   const merkWarum = gecachteMerkliste().find(m => m.wird_zu_eintrag_id === e.id)?.warum
   const kopf = [e.art !== 'Sonstiges' && e.art, e.autor_oder_quelle !== e.art && e.autor_oder_quelle, relativ(e.erstellt_am)].filter(Boolean).join(' · ')
 
@@ -84,19 +109,33 @@ export default function Eintrag({ app, id }) {
       {e._ausstehend && <span className="tag">Wird gespeichert, sobald du online bist</span>}
       {e.url && <p style={{ marginTop: 8 }}><a href={e.url} target="_blank" rel="noreferrer" style={{ color: 'var(--acc)' }}>{(() => { try { return new URL(e.url).hostname.replace(/^www\./, '') } catch { return e.url } })()}</a></p>}
 
-      {e.eigene_worte && <><h2>Deine Worte</h2><p className="wortlaut">{e.eigene_worte}</p></>}
-      {e.kernsatz && (
-        <div className="card"><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
-      )}
-      {e.status === 'unverarbeitet' && (
-        <div className="hinweis">Noch ohne deinen Satz. <button className="leise" onClick={() => gehe(`eintrag/${e.id}/bearbeiten`)}>Jetzt einen Satz dazu schreiben</button></div>
-      )}
-      {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
-      {e.ueberraschung && <><p className="muted" style={{ marginTop: 16 }}>Was dich überrascht hat</p><p>{e.ueberraschung}</p></>}
+      {angereichert ? (
+        <>
+          {e.kernsatz && (
+            <div className="card" style={{ marginTop: 16 }}><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
+          )}
+          <h2>Das Wichtigste</h2>
+          <QuellenText e={e} />
+          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
+          <Original e={e} />
+        </>
+      ) : (
+        <>
+          {e.eigene_worte && <><h2>Deine Worte</h2><p className="wortlaut">{e.eigene_worte}</p></>}
+          {e.kernsatz && (
+            <div className="card"><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
+          )}
+          {e.status === 'unverarbeitet' && (
+            <div className="hinweis">Noch ohne deinen Satz. <button className="leise" onClick={() => gehe(`eintrag/${e.id}/bearbeiten`)}>Jetzt einen Satz dazu schreiben</button></div>
+          )}
+          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
+          {e.ueberraschung && <><p className="muted" style={{ marginTop: 16 }}>Was dich überrascht hat</p><p>{e.ueberraschung}</p></>}
 
-      {(e.anhaenge || []).map(a => <Anhang key={a.id} a={a} />)}
+          {(e.anhaenge || []).map(a => <Anhang key={a.id} a={a} />)}
 
-      <Quelle e={e} app={app} />
+          <Quelle e={e} app={app} />
+        </>
+      )}
 
       {(e.verbindungen || []).length > 0 && (
         <>
