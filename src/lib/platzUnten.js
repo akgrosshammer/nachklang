@@ -1,7 +1,8 @@
 // Netlify blendet auf kostenlosen Projekten unten rechts "Powered by Netlify" ein.
-// Das liegt außerhalb der App und würde den rechten Reiter im Menü verdecken.
+// Das liegt außerhalb der App. Das Menü sitzt deshalb oben, und damit der Hinweis
+// nicht das Ende einer Seite verdeckt, bekommt der Inhalt unten so viel Platz.
 // Hier wird gemessen, wie hoch solche fremden, fest angehefteten Elemente vom unteren
-// Rand reichen, und das Menü bekommt genau so viel Platz darunter (CSS-Variable --platz-unten).
+// Rand reichen (CSS-Variable --platz-unten).
 // Ohne solchen Hinweis (z. B. lokal oder auf anderem Hosting) bleibt alles wie gehabt.
 function miss() {
   const app = document.getElementById('root')
