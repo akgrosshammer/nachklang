@@ -133,8 +133,8 @@ export default function App() {
       <nav className="unten" aria-label="Hauptnavigation">
         {NAV.map(([k, t]) => (
           <button key={k} className={(k === aktiv ? 'an ' : '') + (BALD.has(k) ? 'bald' : '')}
-            aria-current={k === aktiv ? 'page' : undefined} onClick={() => gehe(k)}>
-            <Icon name={k} size={20} />{t}
+            aria-current={k === aktiv ? 'page' : undefined} aria-label={t} title={t} onClick={() => gehe(k)}>
+            <Icon name={k} size={22} />
           </button>
         ))}
       </nav>
