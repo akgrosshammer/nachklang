@@ -62,7 +62,7 @@ textarea { min-height: 100px; resize: vertical; }
 nav.unten {
   position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   border-top: 1px solid var(--line); background: #fffffff2; backdrop-filter: blur(6px);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--platz-unten, 0px));
 }
 nav.unten button {
   border: 0; border-radius: 0; font-size: 12px; color: var(--soft); padding: 10px 2px; min-height: 60px;
