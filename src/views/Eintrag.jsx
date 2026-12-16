@@ -107,28 +107,28 @@ export default function Eintrag({ app, id }) {
       {e.kontext && <span className="tag">{e.kontext}</span>}
       {e.status === 'unverarbeitet' && <span className="tag">Unverarbeitet</span>}
       {e._ausstehend && <span className="tag">Wird gespeichert, sobald du online bist</span>}
-      {e.url && <p style={{ marginTop: 8 }}><a href={e.url} target="_blank" rel="noreferrer" style={{ color: 'var(--acc)' }}>{(() => { try { return new URL(e.url).hostname.replace(/^www\./, '') } catch { return e.url } })()}</a></p>}
+      {e.url && <p style={{ marginTop: 8 }}><a href={e.url} target="_blank" rel="noreferrer" >{(() => { try { return new URL(e.url).hostname.replace(/^www\./, '') } catch { return e.url } })()}</a></p>}
 
       {angereichert ? (
         <>
           {e.kernsatz && (
-            <div className="card" style={{ marginTop: 16 }}><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
+            <div className="card kern" style={{ marginTop: 16 }}><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
           )}
           <h2>Das Wichtigste</h2>
           <QuellenText e={e} />
-          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
+          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif">{merkWarum}</span></p>}
           <Original e={e} />
         </>
       ) : (
         <>
           {e.eigene_worte && <><h2>Deine Worte</h2><p className="wortlaut">{e.eigene_worte}</p></>}
           {e.kernsatz && (
-            <div className="card"><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
+            <div className="card kern"><p className="muted">Dein Kernsatz</p><p className="quote" style={{ margin: 0 }}>„{e.kernsatz}“</p></div>
           )}
           {e.status === 'unverarbeitet' && (
             <div className="hinweis">Noch ohne deinen Satz. <button className="leise" onClick={() => gehe(`eintrag/${e.id}/bearbeiten`)}>Jetzt einen Satz dazu schreiben</button></div>
           )}
-          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merkWarum}</span></p>}
+          {merkWarum && <p className="muted" style={{ marginTop: 16 }}>Stand auf deiner Merkliste, weil: <span className="serif">{merkWarum}</span></p>}
           {e.ueberraschung && <><p className="muted" style={{ marginTop: 16 }}>Was dich überrascht hat</p><p>{e.ueberraschung}</p></>}
 
           {(e.anhaenge || []).map(a => <Anhang key={a.id} a={a} />)}

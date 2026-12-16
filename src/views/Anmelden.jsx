@@ -26,7 +26,7 @@ export default function Anmelden() {
 
   return (
     <main style={{ paddingTop: 72 }}>
-      <p className="serif" style={{ color: 'var(--acc)', fontSize: 18, margin: 0 }}>Nachklang</p>
+      <p className="marke" aria-label="Nachklang"><i className="gf-shape gf-shape--kreis" /><i className="gf-shape gf-shape--dreieck" /><i className="gf-shape gf-shape--quadrat" /><b aria-hidden="true">nachklang</b></p>
       <h1 style={{ marginTop: 24 }}>Schön, dass du da bist.</h1>
       {phase === 'mail' ? (
         <form onSubmit={senden}>

@@ -9,8 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "jszip": "^3.10.2",
     "mammoth": "^1.13.1",
