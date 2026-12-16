@@ -16,10 +16,10 @@ export default function Heute({ app }) {
   return (
     <>
       <div className="oben">
-        <p className="serif" style={{ color: 'var(--acc)', fontSize: 18, margin: 0 }}>Nachklang</p>
+        <p className="marke" aria-label="Nachklang"><i className="gf-shape gf-shape--kreis" /><i className="gf-shape gf-shape--dreieck" /><i className="gf-shape gf-shape--quadrat" /><b aria-hidden="true">nachklang</b></p>
         <button className="icon-btn" aria-label="Einstellungen" onClick={() => gehe('einstellungen')}><Icon name="einstellungen" /></button>
       </div>
-      <h1 style={{ margin: '24px 0 4px' }}>{gruss(name)}</h1>
+      <h1 style={{ margin: '28px 0 8px' }}>{gruss(name)}</h1>
       <p className="muted" style={{ fontSize: 16 }}>Was klingt bei dir gerade nach?</p>
 
       {!name && !fragNicht && (
@@ -47,7 +47,7 @@ export default function Heute({ app }) {
         </div>
       </div>
 
-      <p className="serif zentriert" style={{ color: 'var(--soft)', fontStyle: 'italic', fontSize: 17, margin: '36px 8px 0', opacity: .8 }}>
+      <p className="serif zentriert" style={{ color: 'var(--soft)', fontSize: 17, margin: '36px 8px 0' }}>
         Hier taucht bald ab und zu ein alter Gedanke von dir auf.
       </p>
 

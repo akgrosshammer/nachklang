@@ -197,7 +197,7 @@ export default function Festhalten({ app, q }) {
       )}
       {merk && (
         <div className="hinweis" style={{ marginBottom: 12 }}>
-          Von deiner Merkliste{merk.warum ? <>. Du wolltest es, weil: <span className="serif" style={{ fontStyle: 'italic' }}>{merk.warum}</span></> : '.'}
+          Von deiner Merkliste{merk.warum ? <>. Du wolltest es, weil: <span className="serif">{merk.warum}</span></> : '.'}
         </div>
       )}
       <p className="muted">Wie willst du es festhalten?</p>
@@ -211,8 +211,8 @@ export default function Festhalten({ app, q }) {
       {modus === 'Sprechen' && (
         spracheMoeglich ? (
           <>
-            <button type="button" className={'pri breit' + (sprache.hoert ? ' mic an' : '')}
-              style={{ minHeight: 64, fontSize: 18, marginTop: 8, borderRadius: 999, width: '100%', height: 'auto' }}
+            <button type="button" className={'pri breit mic' + (sprache.hoert ? ' an' : '')}
+              style={{ minHeight: 64, fontSize: 18, marginTop: 8 }}
               onClick={() => sprache.hoert ? sprache.stopp() : sprache.start()}>
               <Icon name={sprache.hoert ? 'stopp' : 'mic'} /> {sprache.hoert ? 'Fertig' : worte ? 'Weiter erzählen' : 'Aufnehmen'}
             </button>
@@ -220,7 +220,7 @@ export default function Festhalten({ app, q }) {
               {sprache.fehler || (sprache.hoert ? 'Hört zu …' : vorschlag || 'Erzähl es, wie einer Freundin. Nachklang schreibt mit, kostenlos über die Spracherkennung deines Handys.')}
             </p>
             {!vorschlag && <Fragen />}
-            {sprache.zwischen && <p className="muted" style={{ fontStyle: 'italic' }}>{sprache.zwischen}</p>}
+            {sprache.zwischen && <p className="muted serif">{sprache.zwischen}</p>}
             <label htmlFor="worte">Was du erzählt hast, korrigierbar</label>
             <textarea id="worte" value={worte} onChange={e => setWorte(e.target.value)} />
           </>
@@ -295,7 +295,7 @@ export default function Festhalten({ app, q }) {
       <button className="pri breit" style={{ marginTop: 20 }} disabled={speichert}>{speichert ? 'Wird behalten …' : 'Behalten'}</button>
 
       {ahnlich && (
-        <button type="button" className="card breit" style={{ marginTop: 16, display: 'block', textAlign: 'left', border: 0, borderRadius: 18 }}
+        <button type="button" className="card breit" style={{ marginTop: 16, display: 'block', textAlign: 'left', border: 0, textTransform: 'none', fontWeight: 400 }}
           onClick={() => gehe(`eintrag/${ahnlich.id}`)}>
           <span className="muted" style={{ display: 'block' }}>Schon mal ähnlich gedacht</span>
           <span className="serif" style={{ fontSize: 18 }}>{ahnlich.titel}{ahnlich.kernsatz ? `: „${ahnlich.kernsatz}“` : ''}</span>

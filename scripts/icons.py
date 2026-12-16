@@ -1,26 +1,24 @@
-# Erzeugt die App-Icons in public/. Aufruf: python3 scripts/icons.py
+# Erzeugt die App-Icons in public/ im Grundform-Stil. Aufruf: python3 scripts/icons.py
+# Papier als Fläche, Ultramarin als Kreis, dazu zwei ausklingende Bögen: ein Nachklang.
 from PIL import Image, ImageDraw
 import os
-ACC = (31, 79, 209)
+PAPIER = (251, 250, 247, 255)
+ULTRA = (44, 62, 158, 255)
+ULTRA_LEISE = (163, 171, 211, 255)
 def icon(size, maskable=False, path=''):
     s = size * 4
-    im = Image.new('RGBA', (s, s), (255, 255, 255, 255) if maskable else (0, 0, 0, 0))
+    im = Image.new('RGBA', (s, s), PAPIER)
     d = ImageDraw.Draw(im)
-    if maskable:
-        d.rectangle([0, 0, s, s], fill=ACC)
-        pad = s * 0.18
-    else:
-        d.rounded_rectangle([0, 0, s - 1, s - 1], radius=s * 0.22, fill=ACC)
-        pad = 0
+    k = 0.66 if maskable else 1  # sichere Zone für runde oder Tropfen-Masken
     c = s / 2
-    w = s * 0.034 * (0.64 if maskable else 1)
-    # drei ausklingende Bögen: ein Nachklang
-    for i, (r, a) in enumerate([(0.12, 255), (0.22, 200), (0.32, 130)]):
-        rr = s * r * (0.64 if maskable else 1)
-        d.arc([c - rr - s * 0.08, c - rr, c + rr - s * 0.08, c + rr], -55, 55, fill=(255, 255, 255, a), width=int(w))
-    dot = s * 0.05 * (0.64 if maskable else 1)
-    d.ellipse([c - s * 0.08 - dot, c - dot, c - s * 0.08 + dot, c + dot], fill='white')
-    im.resize((size, size), Image.LANCZOS).save(path)
+    def x(v): return c + (v - 32) / 64 * s * k
+    r = 12 / 64 * s * k
+    d.ellipse([x(24) - r, x(32) - r, x(24) + r, x(32) + r], fill=ULTRA)
+    w = int(3 / 64 * s * k)
+    for cx, rr, farbe in [(24, 19, ULTRA), (24, 27, ULTRA_LEISE)]:
+        R = rr / 64 * s * k
+        d.arc([x(cx) - R, x(32) - R, x(cx) + R, x(32) + R], -44, 44, fill=farbe, width=w)
+    im.convert('RGB').resize((size, size), Image.LANCZOS).save(path)
 os.makedirs('public', exist_ok=True)
 icon(192, path='public/icon-192.png')
 icon(512, path='public/icon-512.png')

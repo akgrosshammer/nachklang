@@ -1,125 +1,174 @@
+/* Nachklangs eigene Bausteine. Sie bauen auf grundform.css auf und nutzen nur
+   die --gf-Variablen: eckig, leicht, Haarlinien statt Schatten, hell und dunkel. */
 :root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --deep: #eef2fa;
-  --card: #f1f5fd;
-  --line: #dbe3f3;
-  --ink: #0d1b3e;
-  --soft: #5a6a8f;
-  --acc: #1a42b3;
-  --nacht: #0e1f50;
-  --serif: 'Newsreader Variable', Georgia, serif;
-  --sans: 'Inter Variable', system-ui, sans-serif;
+  /* Kurznamen, die die Ansichten auch inline verwenden */
+  --soft: var(--gf-mute);
+  --acc: var(--gf-acc);
+  --line: var(--gf-hair);
+  --card: var(--gf-tile);
 }
-* { box-sizing: border-box; min-width: 0; }
-html, body { margin: 0; }
-body {
-  background: var(--deep); color: var(--ink);
-  font: 16px/1.55 var(--sans);
-  overflow-x: clip; -webkit-tap-highlight-color: transparent;
-}
+
 #root { min-height: 100dvh; display: flex; justify-content: center; }
 .app {
-  width: 100%; max-width: 560px; min-height: 100dvh; background: var(--bg);
+  width: 100%; max-width: var(--gf-max); min-height: 100dvh; background: var(--gf-bg);
   display: flex; flex-direction: column;
 }
 @media (min-width: 600px) {
-  #root { padding: 24px 12px; }
-  .app { min-height: calc(100dvh - 48px); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 60px #1a42b31f; }
+  .app { border-left: var(--gf-border) solid var(--gf-hair); border-right: var(--gf-border) solid var(--gf-hair); }
 }
-main { flex: 1; padding: 24px 24px calc(32px + var(--platz-unten, 0px)); }
+main { flex: 1; padding: var(--gf-s-6) var(--gf-pad) calc(var(--gf-s-8) + var(--platz-unten, 0px)); }
 
-h1, h2, .serif { font-family: var(--serif); font-weight: 400; }
-h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 20px; }
-h2 { font-size: 22px; line-height: 1.2; margin: 28px 0 10px; }
-p { margin: 0 0 12px; }
-.muted { color: var(--soft); font-size: 14px; }
-.card { background: var(--card); border-radius: 18px; padding: 20px; margin: 0 0 14px; }
-.quote { font-family: var(--serif); font-size: 22px; line-height: 1.35; font-style: italic; margin: 8px 0 14px; }
-.wortlaut { font-family: var(--serif); font-size: 19px; line-height: 1.5; white-space: pre-wrap; }
+/* Überschriften: klein, leicht, in Kleinbuchstaben (aus grundform.css) */
+h1 { font-size: var(--gf-fs-3xl); margin: var(--gf-s-2) 0 var(--gf-s-5); overflow-wrap: break-word; hyphens: auto; }
+h2 { font-size: var(--gf-fs-xl); font-weight: var(--gf-fw-reg); margin: var(--gf-s-8) 0 var(--gf-s-3); }
+p { margin: 0 0 var(--gf-s-3); }
+.muted { color: var(--gf-mute); font-size: var(--gf-fs-m); }
+/* früher Serifenschrift: jetzt die leichte Jost für ruhige, erzählende Zeilen */
+.serif { font-weight: var(--gf-fw-light); }
 
+/* Marke: drei Grundformen und der Name */
+.marke { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--gf-fs-l); font-weight: var(--gf-fw-med); text-transform: lowercase; }
+.marke .gf-shape:first-child { margin-left: 0; }
+.marke b { font-weight: inherit; margin-left: 6px; }
+
+/* Karten und Hinweise: Kachelfläche, keine Rundungen */
+.card { background: var(--gf-tile); padding: var(--gf-s-5); margin: 0 0 var(--gf-s-3); }
+.card.kern { border-left: var(--gf-rule) solid var(--gf-acc); }
+.quote { font-size: 24px; font-weight: var(--gf-fw-light); line-height: 1.3; margin: var(--gf-s-2) 0 var(--gf-s-3); }
+.wortlaut { font-size: var(--gf-fs-l); font-weight: var(--gf-fw-light); line-height: 1.55; white-space: pre-wrap; }
+.hinweis {
+  border-left: var(--gf-rule) solid var(--gf-mark); padding: 4px 0 4px 16px; margin-top: var(--gf-s-3);
+  font-size: var(--gf-fs-m); color: var(--gf-mute); line-height: 1.55;
+}
+.hinweis.ok { border-left-color: var(--gf-acc); color: var(--gf-ink); }
+.hinweis.fehler { border-left-color: var(--gf-signal); }
+
+/* Knöpfe: eckig, Kleinbuchstaben. Standard ist der Umriss, .pri die volle Fläche. */
 button, .btn {
-  font: inherit; font-size: 15px; color: var(--ink); background: transparent;
-  border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer;
-  text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--gf-fs-base); font-weight: var(--gf-fw-med); text-transform: lowercase;
+  color: var(--gf-ink); background: none; text-decoration: none;
+  border: var(--gf-border) solid var(--gf-line); border-radius: 0;
+  padding: 10px 18px; min-height: var(--gf-touch); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-button:disabled { opacity: .5; cursor: default; }
-.pri { background: var(--acc); color: #fff; border-color: var(--acc); font-weight: 500; }
-.leise { border: 0; padding: 4px 0; min-height: 44px; color: var(--soft); font-size: 14px; }
+button:disabled { opacity: .35; cursor: default; }
+.pri { background: var(--gf-acc); color: var(--gf-on-acc); border-color: var(--gf-acc); min-height: var(--gf-touch-l); padding: 13px 20px; }
+.leise { border-color: transparent; padding: 4px 0; color: var(--gf-mute); font-size: var(--gf-fs-m); justify-content: flex-start; }
+.leise:not(:disabled):hover { color: var(--gf-ink); }
 .breit { width: 100%; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--acc); outline-offset: 2px;
-}
+.leise.breit { justify-content: center; }
+:focus-visible { outline: 2px solid var(--gf-ink); outline-offset: 2px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-
-label { display: block; font-size: 14px; color: var(--soft); margin: 18px 0 6px; }
-input, textarea {
-  width: 100%; font: 16px/1.5 var(--sans); color: var(--ink); background: var(--card);
-  border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+@media (prefers-reduced-motion: no-preference) {
+  button, .btn { transition: transform var(--gf-fast) ease, background var(--gf-fast), color var(--gf-fast); }
+  button:not(:disabled):active, .btn:active { transform: scale(.97); }
 }
-textarea { min-height: 100px; resize: vertical; }
-.opt { opacity: .8; }
 
-/* Das Menü sitzt oben: unten rechts blendet Netlify seinen Hinweis ein. */
+/* Formulare: Felder auf der Kachelfläche, 16px, damit iOS nicht zoomt */
+label { display: block; font-size: var(--gf-fs-m); font-weight: var(--gf-fw-med); text-transform: lowercase; color: var(--gf-ink); margin: 22px 0 8px; }
+label.drop, .drop { text-transform: none; }
+input, textarea {
+  width: 100%; font: var(--gf-fs-base)/1.5 var(--gf-font); color: var(--gf-ink); background: var(--gf-tile);
+  border: var(--gf-border) solid var(--gf-hair); border-radius: 0; padding: 11px 12px;
+}
+input:focus, textarea:focus { border-color: var(--gf-ink); outline: 0; }
+input::placeholder, textarea::placeholder { color: var(--gf-mute); opacity: .8; }
+textarea { min-height: 100px; resize: vertical; }
+label.opt { font-weight: var(--gf-fw-reg); color: var(--gf-mute); }
+
+/* Menü: oben, weil Netlify unten rechts seinen Hinweis einblendet. Nur Symbole. */
 nav.unten {
-  position: sticky; top: 0; z-index: 5; order: -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px; background: var(--nacht); padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  box-shadow: 0 6px 20px #0d1b3e1f;
+  position: sticky; top: 0; z-index: var(--gf-z-tabs); order: -1;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--gf-bg); border-bottom: var(--gf-border) solid var(--gf-hair);
+  padding: var(--gf-safe-t) 8px 0;
 }
 nav.unten button {
-  border: 0; border-radius: 999px; color: #b7c4ea; padding: 0; min-height: 44px;
-  display: grid; place-items: center; transition: background .2s, color .2s;
+  border: 0; border-bottom: 2px solid transparent; color: var(--gf-mute); padding: 0; min-height: 56px;
+  display: grid; place-items: center;
 }
-nav.unten button:hover { background: #ffffff14; }
-nav.unten button.an { background: #fff; color: var(--acc); }
+nav.unten button:hover { color: var(--gf-ink); }
+nav.unten button.an { color: var(--gf-acc); border-bottom-color: var(--gf-acc); }
+nav.unten button.an svg { stroke-width: 2.2; }
 nav.unten button.bald { opacity: .4; }
-nav.unten button:focus-visible { outline-color: #fff; }
+nav.unten button:active { transform: none; }
 
-.item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 0; }
-.item b { font-family: var(--serif); font-weight: 500; font-size: 18px; display: block; }
-.item .meta { color: var(--soft); font-size: 14px; display: block; }
+/* Listen: Haarlinien statt Kästen */
+.item {
+  display: block; width: 100%; text-align: left; text-transform: none; font-weight: var(--gf-fw-reg);
+  border: 0; border-bottom: var(--gf-border) solid var(--gf-hair); padding: 16px 0;
+}
+.item:active { transform: none; }
+.item b { font-weight: var(--gf-fw-med); font-size: var(--gf-fs-l); line-height: 1.3; display: block; }
+.item .meta { color: var(--gf-mute); font-size: var(--gf-fs-s); display: block; margin-top: 2px; }
 .item .schnipsel { font-size: 15px; display: block; margin-top: 4px; }
-.tag { display: inline-block; font-size: 12px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; margin: 0 6px 6px 0; }
-.zurueck { border: 0; padding: 0; min-height: 44px; color: var(--soft); }
-.chip { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border-radius: 12px; padding: 10px 14px; margin-top: 8px; font-size: 14px; }
-.seg { display: flex; gap: 6px; overflow-x: auto; margin: 4px -24px 8px; padding: 0 24px 4px; scrollbar-width: none; }
-.seg button { flex: none; padding: 8px 14px; font-size: 14px; }
-.seg button.an { background: var(--acc); color: #fff; border-color: var(--acc); }
-.klein button { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.tag {
+  display: inline-block; font-size: 12px; font-weight: var(--gf-fw-med); text-transform: lowercase;
+  color: var(--gf-ink); background: var(--gf-soft); padding: 3px 10px; margin: 0 6px 6px 0;
+}
+.zurueck { border: 0; padding: 0; color: var(--gf-mute); font-size: var(--gf-fs-m); }
+.chip {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--gf-tile); padding: 10px 14px; margin-top: 8px; font-size: var(--gf-fs-m);
+}
+.chip a { color: var(--gf-ink); text-underline-offset: 3px; }
+
+/* Auswahl: Segmente wie in Grundform */
+.seg { display: flex; gap: 8px; overflow-x: auto; margin: 4px calc(-1 * var(--gf-pad)) 8px; padding: 0 var(--gf-pad) 4px; scrollbar-width: none; }
+.seg button { flex: none; padding: 8px 16px; min-height: 40px; font-size: var(--gf-fs-m); }
+.seg button.an, .klein button[aria-pressed="true"] { background: var(--gf-acc); color: var(--gf-on-acc); border-color: var(--gf-acc); }
+.klein button { min-height: 36px; padding: 6px 14px; font-size: var(--gf-fs-m); }
+.klein button.pri { padding: 6px 14px; min-height: 36px; }
+
 .drop {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  border: 1.5px dashed var(--acc); border-radius: 16px; padding: 28px 16px; color: var(--acc);
-  cursor: pointer; margin: 12px 0 0; font-size: 16px; text-align: center;
+  border: 1.5px dashed var(--gf-acc); padding: 28px 16px; color: var(--gf-acc);
+  cursor: pointer; margin: 12px 0 0; font-size: var(--gf-fs-base); font-weight: var(--gf-fw-med); text-align: center;
 }
-.note { font-size: 13px; color: var(--soft); text-align: center; margin-top: 24px; }
-details summary { cursor: pointer; color: var(--soft); font-size: 14px; padding: 10px 0; min-height: 44px; }
-mark { background: none; color: var(--acc); border-bottom: 1px solid var(--acc); }
-.hinweis { background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--soft); margin-top: 12px; }
-.ok { color: var(--acc); }
-.fehler { color: #9b2c2c; }
-.mic {
-  width: 96px; height: 96px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center;
-  box-shadow: 0 10px 30px #1a42b340;
+.note { font-size: var(--gf-fs-s); color: var(--gf-mute); text-align: center; margin-top: var(--gf-s-6); }
+details summary { cursor: pointer; color: var(--gf-mute); font-size: var(--gf-fs-m); padding: 10px 0; min-height: var(--gf-touch); text-transform: lowercase; }
+details summary .muted { text-transform: none; }
+mark { background: var(--gf-mark); color: var(--gf-nacht); padding: 0 2px; }
+.ok { color: var(--gf-acc); }
+.fehler { color: var(--gf-ink); font-weight: var(--gf-fw-bold); }
+a { color: var(--gf-acc); text-underline-offset: 3px; }
+
+/* Der große Aufnahmeknopf ist die Kreisform im Akzent */
+.mic { width: 104px; height: 104px; border-radius: 50%; padding: 0; display: inline-grid; place-items: center; background: var(--gf-acc); border-color: var(--gf-acc); color: var(--gf-on-acc); }
+.mic.breit { display: flex; width: 100%; height: auto; border-radius: 0; }
+.mic.an { background: var(--gf-signal); border-color: var(--gf-signal); }
+@media (prefers-reduced-motion: no-preference) {
+  .mic.an { animation: puls 1.6s ease-in-out infinite; }
+  @keyframes puls { 50% { opacity: .82; } }
 }
-.mic.an { animation: puls 1.6s ease-in-out infinite; }
-@keyframes puls { 50% { box-shadow: 0 0 0 14px #1a42b31a, 0 10px 30px #1a42b340; } }
-@media (prefers-reduced-motion: reduce) { .mic.an { animation: none; } }
+
+/* Arten zum Festhalten: kleine Kacheln */
 .arten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.arten button { border: 0; border-radius: 14px; padding: 10px 0; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: var(--soft); }
-.arten .kreis { width: 48px; height: 48px; border-radius: 50%; background: var(--card); color: var(--acc); display: grid; place-items: center; }
-.foto { width: 100%; border-radius: 14px; margin-top: 12px; display: block; }
+.arten button {
+  border: 0; background: var(--gf-tile); padding: 14px 0 10px; display: grid; justify-items: center; gap: 6px;
+  font-size: var(--gf-fs-s); color: var(--gf-ink);
+}
+.arten .kreis { color: var(--gf-acc); display: grid; place-items: center; }
+
+.foto { width: 100%; margin-top: 12px; display: block; }
 .oben { display: flex; justify-content: space-between; align-items: center; }
-.icon-btn { border: 0; padding: 0; width: 44px; height: 44px; border-radius: 50%; color: var(--soft); }
+.icon-btn { border: 0; padding: 0; width: var(--gf-touch); height: var(--gf-touch); color: var(--gf-mute); }
 .zentriert { text-align: center; }
-ul.punkte { padding-left: 20px; margin: 0 0 12px; }
+ul.punkte, ol { padding-left: 20px; margin: 0 0 12px; }
 ul.punkte li { margin-bottom: 6px; }
+ul.punkte li::marker { color: var(--gf-acc); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.merk .warum { font-family: var(--serif); font-style: italic; color: var(--soft); }
-.merk-tun { padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
+.merk .warum { font-weight: var(--gf-fw-light); color: var(--gf-mute); }
+.merk-tun { padding: 4px 0 16px; border-bottom: var(--gf-border) solid var(--gf-hair); }
 .irgendwann .merk { opacity: .7; }
 .merk .item[aria-expanded="true"] { border-bottom: 0; }
-.original { margin-top: 20px; border-top: 1px solid var(--line); }
-.fragen { background: var(--card); border-radius: 14px; padding: 12px 16px; margin-top: 12px; }
-.fragen ul { margin: 4px 0 0; padding-left: 20px; font-family: var(--serif); font-size: 17px; }
+.original { margin-top: 20px; border-top: var(--gf-border) solid var(--gf-hair); }
+.fragen { border-left: var(--gf-rule) solid var(--gf-violett); background: var(--gf-tile); padding: 12px 16px; margin-top: 12px; }
+.fragen ul { margin: 4px 0 0; padding-left: 20px; font-size: 17px; font-weight: var(--gf-fw-light); }
 .anstoesse { margin-top: 8px; gap: 6px; }
-.anstoesse button { color: var(--soft); }
+.anstoesse button { color: var(--gf-mute); }
+
+/* Darstellung (hell, dunkel, automatisch) in den Einstellungen */
+.darstellung { display: flex; gap: 8px; }
+.darstellung button { flex: 1; padding-inline: 6px; }
+.darstellung button[aria-pressed="true"] { background: var(--gf-acc); color: var(--gf-on-acc); border-color: var(--gf-acc); }

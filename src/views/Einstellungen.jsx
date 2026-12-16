@@ -3,6 +3,9 @@ import { sb, probemodus } from '../lib/supabase'
 import { exportiere } from '../lib/export'
 import { fuegeBeispieleEin, entferneBeispiele, vergissGeraetekopie } from '../lib/daten'
 import { BEISPIELE } from '../lib/beispiele'
+import { holeTheme, setzeTheme } from '../theme'
+
+const THEMEN = [['', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']]
 
 let installEvent = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e })
@@ -12,6 +15,7 @@ export default function Einstellungen({ app }) {
   const [n, setN] = useState(name)
   const [status, setStatus] = useState('')
   const [beschaeftigt, setBeschaeftigt] = useState(false)
+  const [theme, setTheme] = useState(holeTheme)
   const [installierbar, setInstallierbar] = useState(Boolean(installEvent))
   const hatBeispiele = eintraege.some(e => e.erfasst_als === 'Beispiel')
 
@@ -39,6 +43,14 @@ export default function Einstellungen({ app }) {
           <button disabled={beschaeftigt}>Speichern</button>
         </div>
       </form>
+
+      <h2>Darstellung</h2>
+      <div className="darstellung" role="group" aria-label="Darstellung">
+        {THEMEN.map(([k, t]) => (
+          <button key={k} type="button" aria-pressed={theme === k} onClick={() => { setzeTheme(k); setTheme(k) }}>{t}</button>
+        ))}
+      </div>
+      <p className="muted" style={{ marginTop: 8 }}>Automatisch folgt deinem Gerät.</p>
 
       {!probemodus && (
         <>

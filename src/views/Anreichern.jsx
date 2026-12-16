@@ -113,7 +113,7 @@ export default function Anreichern({ app }) {
               <p className="serif" style={{ fontSize: 18, margin: '4px 0' }}>{m.titel}</p>
               <p style={{ margin: 0 }}>{m.text}</p>
               {(m.eintrag_ids || []).map(id => eintraege.find(e => e.id === id)).filter(Boolean).map(e => (
-                <button key={e.id} className="leise" style={{ display: 'block' }} onClick={() => gehe(`eintrag/${e.id}`)}>{e.titel || 'Ohne Titel'}</button>
+                <button key={e.id} className="leise" style={{ display: 'block', textTransform: 'none' }} onClick={() => gehe(`eintrag/${e.id}`)}>{e.titel || 'Ohne Titel'}</button>
               ))}
             </div>
           ))}

@@ -1,10 +1,11 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/newsreader/opsz.css'
-import '@fontsource-variable/newsreader/opsz-italic.css'
+import '@fontsource-variable/jost'
+import './grundform.css'
 import './styles.css'
+import { initTheme } from './theme'
 import App from './App.jsx'
 import { beobachtePlatzUnten } from './lib/platzUnten'
 
+initTheme()
 createRoot(document.getElementById('root')).render(<App />)
 beobachtePlatzUnten()
